@@ -13,6 +13,7 @@ const CHARACTERS = {
   aerztin: { name: "Dr. Wagner", role: "แพทย์ประจำคลินิก" },
   vermieterin: { name: "Frau Schmidt", role: "เจ้าของห้องเช่า" },
   chef: { name: "Herr Yilmaz", role: "ผู้จัดการฝ่ายบุคคล" },
+  jonas: { name: "Jonas", role: "เพื่อนร่วมงาน" },
 };
 
 const SCENE_NAMES = {
@@ -25,6 +26,7 @@ const SCENE_NAMES = {
   praxis: "Hausarztpraxis Dr. Wagner",
   wohnung: "Wohnungsbesichtigung · Prenzlauer Berg",
   buero: "Vorstellungsgespräch · TechNova GmbH",
+  kueche: "Teeküche im Büro · Montagmorgen",
 };
 
 const STORY = {
@@ -604,6 +606,112 @@ Object.assign(STORY, {
 });
 
 // =====================================================================
+//  สถานการณ์ที่ 5: คุยกับเพื่อนร่วมงาน (Small Talk im Büro)
+// =====================================================================
+Object.assign(STORY, {
+  kol_start: {
+    scene: "kueche", speaker: "jonas",
+    de: "Morgen! Na, wie war dein Wochenende? Hast du etwas Schönes gemacht?",
+    th: "อรุณสวัสดิ์! สุดสัปดาห์เป็นไงบ้าง? ได้ทำอะไรสนุก ๆ ไหม?",
+    options: [
+      { de: "Ja, ich war mit Freunden am Wannsee, und wir haben den ganzen Tag gegrillt.",
+        th: "ใช่ ไปทะเลสาบวันน์เซกับเพื่อน ๆ แล้วก็ปิ้งย่างกันทั้งวัน", next: "kol_wochenende" },
+      { de: "Nicht wirklich, ich habe das ganze Wochenende für meine Deutschprüfung gelernt.",
+        th: "ไม่เชิง ฉันอ่านหนังสือเตรียมสอบภาษาเยอรมันทั้งสุดสัปดาห์เลย", next: "kol_pruefung" },
+    ],
+  },
+  kol_wochenende: {
+    speaker: "jonas",
+    de: "Klingt super! Ich war leider krank und lag nur im Bett. Übrigens, hast du schon von der neuen Chefin gehört?",
+    th: "ฟังดูดีมาก! ฉันป่วยเลยนอนอยู่บนเตียงทั้งวัน ว่าแต่ ได้ข่าวเรื่องหัวหน้าคนใหม่หรือยัง?",
+    options: [
+      { de: "Nein, davon habe ich noch nichts gehört. Weißt du, wann sie anfängt?",
+        th: "ยังไม่ได้ยินอะไรเลย รู้ไหมว่าเธอจะเริ่มงานเมื่อไหร่?", next: "kol_chefin" },
+      { de: "Ja, angeblich hat sie vorher bei einer großen Firma in München gearbeitet.",
+        th: "ได้ยินมา เขาว่ากันว่าก่อนหน้านี้เธอทำงานที่บริษัทใหญ่ในมิวนิก", next: "kol_chefin" },
+    ],
+  },
+  kol_pruefung: {
+    speaker: "jonas",
+    de: "Respekt! Wann ist die Prüfung denn? Ich drücke dir auf jeden Fall die Daumen!",
+    th: "นับถือเลย! สอบวันไหนเหรอ? เป็นกำลังใจให้นะ!",
+    options: [
+      { de: "Nächsten Freitag, und ehrlich gesagt bin ich schon ziemlich nervös.",
+        th: "ศุกร์หน้า บอกตรง ๆ ว่าตอนนี้ตื่นเต้นมากแล้ว", next: "kol_tipp" },
+      { de: "Danke! Ich hoffe, dass sich die ganze Arbeit am Ende lohnt.",
+        th: "ขอบคุณ! หวังว่าที่ทุ่มเทมาทั้งหมดจะคุ้มค่า", next: "kol_chefin" },
+    ],
+  },
+  kol_tipp: {
+    speaker: "jonas",
+    de: "Das verstehe ich gut. Wenn du willst, können wir in der Mittagspause zusammen Sprechen üben.",
+    th: "เข้าใจเลย ถ้าอยาก ช่วงพักเที่ยงเรามาฝึกพูดด้วยกันได้นะ",
+    options: [
+      { de: "Das wäre wirklich nett von dir, vielen Dank!",
+        th: "นายใจดีมากเลย ขอบคุณมาก!", next: "kol_mittag" },
+      { de: "Danke, aber in der Pause möchte ich lieber ein bisschen abschalten.",
+        th: "ขอบคุณ แต่ช่วงพักฉันอยากพักสมองบ้าง", next: "kol_chefin" },
+    ],
+  },
+  kol_mittag: {
+    speaker: "jonas",
+    de: "Super! Dann treffen wir uns um zwölf in der Kantine. Was isst du eigentlich am liebsten?",
+    th: "เยี่ยม! งั้นเจอกันเที่ยงตรงที่โรงอาหารนะ ว่าแต่ชอบกินอะไรที่สุด?",
+    options: [
+      { de: "Am liebsten esse ich scharf, deshalb vermisse ich das thailändische Essen sehr.",
+        th: "ชอบกินเผ็ดที่สุด เลยคิดถึงอาหารไทยมาก", next: "end_kochen" },
+      { de: "Ich probiere gern neue Sachen, also zeig mir ruhig dein Lieblingsessen.",
+        th: "ฉันชอบลองของใหม่ ๆ พาไปกินอาหารจานโปรดของนายเลย", next: "end_currywurst" },
+    ],
+  },
+  kol_chefin: {
+    speaker: "jonas",
+    de: "Die neue Chefin will uns übrigens heute um zehn Uhr alle kennenlernen. Hast du deine Präsentation für das Meeting schon fertig?",
+    th: "ว่าแต่ หัวหน้าคนใหม่อยากเจอทุกคนวันนี้สิบโมง พรีเซนเทชันสำหรับประชุมเสร็จหรือยัง?",
+    options: [
+      { de: "Ja, die habe ich gestern Abend noch fertig gemacht.",
+        th: "เสร็จแล้ว ทำเสร็จเมื่อคืนนี้เอง", next: "kol_meeting" },
+      { de: "Oh nein, die habe ich völlig vergessen! Kannst du mir vielleicht helfen?",
+        th: "โอ้ไม่นะ ลืมไปเลย! ช่วยฉันหน่อยได้ไหม?", next: "kol_hilfe" },
+    ],
+  },
+  kol_meeting: {
+    speaker: "jonas",
+    de: "Super, dann bist du ja gut vorbereitet. Wollen wir nach der Arbeit noch zusammen etwas trinken gehen?",
+    th: "เยี่ยม งั้นก็เตรียมพร้อมแล้วสิ หลังเลิกงานไปดื่มอะไรด้วยกันไหม?",
+    options: [
+      { de: "Gern! Lass uns doch auch die anderen aus dem Team fragen.",
+        th: "ไปสิ! ชวนคนอื่นในทีมไปด้วยกันเถอะ", next: "end_afterwork" },
+      { de: "Heute leider nicht, ich habe abends schon einen Termin.",
+        th: "วันนี้ไม่ได้ ตอนเย็นมีนัดแล้ว", next: "end_profi" },
+    ],
+  },
+  kol_hilfe: {
+    speaker: "jonas",
+    de: "Klar, aber dafür musst du mir beim nächsten Projekt auch helfen. Abgemacht?",
+    th: "ได้สิ แต่โปรเจกต์หน้าต้องช่วยฉันด้วยนะ ตกลงไหม?",
+    options: [
+      { de: "Abgemacht! Ohne dich wäre ich heute wirklich verloren.",
+        th: "ตกลง! วันนี้ถ้าไม่มีนาย ฉันแย่แน่ ๆ", next: "end_teamwork" },
+      { de: "Eigentlich schaffe ich es auch allein, wenn ich mich beeile.",
+        th: "จริง ๆ ฉันทำคนเดียวก็ทัน ถ้ารีบหน่อย", next: "end_stress" },
+    ],
+  },
+  end_afterwork: { scene: "night", ending: { id: "afterwork", emoji: "🍻", title: "Feierabendbier กับทีม",
+    text: "หลังเลิกงานทั้งทีมไปนั่งเบียร์การ์เดนด้วยกัน คุณได้รู้จักเพื่อนร่วมงานมากขึ้น และเริ่มรู้สึกเป็นส่วนหนึ่งของทีมจริง ๆ" } },
+  end_profi: { scene: "buero", ending: { id: "profi", emoji: "📊", title: "พรีเซนต์ปังในวันแรก",
+    text: "หัวหน้าคนใหม่ประทับใจพรีเซนเทชันของคุณมาก แต่อย่าลืมหาเวลาไปเจอเพื่อนร่วมงานนอกออฟฟิศบ้างนะ" } },
+  end_teamwork: { scene: "buero", ending: { id: "teamwork", emoji: "🙌", title: "ทีมเวิร์กสุดยอด",
+    text: "โยนัสช่วยทำสไลด์จนเสร็จทันประชุม หัวหน้าชมว่าทีมนี้ทำงานเข้าขากันดีมาก และคุณก็ได้เพื่อนสนิทในที่ทำงาน" } },
+  end_stress: { scene: "buero", ending: { id: "stress", emoji: "😰", title: "ทำคนเดียวไม่ทัน",
+    text: "คุณรีบทำสไลด์คนเดียว แต่เสร็จไม่ทันประชุม บทเรียน: ยอมรับความช่วยเหลือจากเพื่อนร่วมงานบ้างก็ไม่เสียหายนะ" } },
+  end_kochen: { scene: "home", ending: { id: "kochen", emoji: "🌶️", title: "ปาร์ตี้อาหารไทย",
+    text: "โยนัสอยากลองอาหารไทยมาก สุดสัปดาห์นั้นคุณเลยชวนเพื่อนร่วมงานมาทำต้มยำที่บ้าน ทุกคนเผ็ดจนน้ำตาไหลแต่ชอบมาก!" } },
+  end_currywurst: { scene: "street", ending: { id: "currywurst", emoji: "🌭", title: "เคอร์รี่เวิร์สต์ครั้งแรก",
+    text: "โยนัสพาไปกินเคอร์รี่เวิร์สต์ร้านดังในเบอร์ลิน ระหว่างกินก็ฝึกพูดเยอรมันกันอย่างสนุก ภาษาดีขึ้นทุกวัน!" } },
+});
+
+// =====================================================================
 //  รายการสถานการณ์ (หน้าเลือกเรื่อง)
 // =====================================================================
 const SCENARIOS = [
@@ -615,4 +723,6 @@ const SCENARIOS = [
     endings: ["vertrag", "katze", "warteliste", "weitersuchen"] },
   { id: "job", emoji: "💼", title: "Vorstellungsgespräch", th: "สัมภาษณ์งาน", start: "job_start",
     endings: ["zusage", "probetag", "absage"] },
+  { id: "kollege", emoji: "🧑‍💻", title: "Small Talk im Büro", th: "คุยกับเพื่อนร่วมงาน", start: "kol_start",
+    endings: ["afterwork", "teamwork", "profi", "kochen", "currywurst", "stress"] },
 ];

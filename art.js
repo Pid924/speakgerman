@@ -35,6 +35,12 @@ const ART = (() => {
          <path d="M114 312 L126 312 L130 376 L120 390 L110 376Z" fill="#0ca678"/>
          <path d="M98 302 L120 380 L80 334Z M142 302 L120 380 L160 334Z" fill="#212529"/>
          <path d="M150 350 L170 350 L166 360 L154 360Z" fill="#fff"/>`;
+      case "sweater":
+        return `<path d="${TORSO}" fill="#0b7285"/>
+         <path d="M96 302 Q120 330 144 302 L150 312 Q120 344 90 312Z" fill="#e3fafc"/>
+         <path d="M60 330 L66 420 M180 330 L174 420" stroke="#095c6b" stroke-width="4"/>
+         <g stroke="#3bc9db" stroke-width="5" opacity=".6"><line x1="40" y1="380" x2="200" y2="380"/><line x1="36" y1="396" x2="204" y2="396"/></g>
+         <rect x="150" y="340" width="26" height="34" rx="3" fill="#fff"/><rect x="155" y="346" width="16" height="12" fill="#adb5bd"/><path d="M163 340 L163 318" stroke="#e03131" stroke-width="3"/>`;
       default: // apron
         return `<path d="${TORSO}" fill="${o.shirt}"/>
          <path d="M80 420 L86 340 Q120 352 154 340 L160 420Z" fill="#f8f1e7"/>
@@ -55,6 +61,8 @@ const ART = (() => {
       front = `<path d="M60 180 C56 116 98 100 124 102 C166 104 188 140 182 182 C170 152 148 136 120 134 C100 150 80 166 60 180Z" fill="${o.hair}"/>`;
     else if (o.hairStyle === "bun")
       front = `<path d="M60 196 C52 132 90 116 120 116 C150 116 188 132 180 196 C176 160 156 140 120 142 C86 140 66 160 60 196Z" fill="${o.hair}"/>`;
+    else if (o.hairStyle === "curly")
+      front = `<g fill="${o.hair}">${[[66,170,18],[80,140,22],[104,124,24],[132,120,24],[158,132,22],[176,160,18],[92,150,16],[146,146,16],[120,140,16]].map(([x,y,r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join("")}</g>`;
     else
       front = `<path d="M62 176 C58 120 92 104 120 104 C150 104 184 120 178 176 C170 150 150 140 120 140 C94 140 72 150 62 176Z" fill="${o.hair}"/>`;
     return { back, pony, bun, front };
@@ -124,6 +132,8 @@ const ART = (() => {
       hairStyle: "bun", outfit: "coat", glasses: "#1971c2", earring: true }),
     vermieterin: character({ id: "vermieterin", skin: "#f8dcc6", skinShade: "#e3b898", hair: "#ced4da", hairDark: "#adb5bd",
       brow: "#868e96", hairStyle: "bun", outfit: "cardigan", glasses: "#862e9c", wrinkles: true }),
+    jonas: character({ id: "jonas", skin: "#f3cfb0", skinShade: "#dcae8a", hair: "#8d5524", hairDark: "#5e3816",
+      hairStyle: "curly", outfit: "sweater" }),
     chef: character({ id: "chef", skin: "#e0b088", skinShade: "#c48f66", hair: "#212529", hairDark: "#111",
       hairStyle: "short", outfit: "suit", beard: true }),
   };
@@ -427,6 +437,49 @@ const ART = (() => {
           <g class="steam small" fill="none" stroke="#adb5bd" stroke-width="3" stroke-linecap="round"><path d="M14 -4 q-5 -10 0 -20"/><path d="M26 -4 q5 -10 0 -20"/></g>
         </g>
         <g transform="translate(280 450)"><rect width="90" height="22" rx="2" fill="#fff" stroke="#ced4da" stroke-width="2" transform="rotate(-6)"/><text x="10" y="16" font-size="12" font-family="sans-serif" fill="#868e96" transform="rotate(-6)">Lebenslauf</text></g>
+      `),
+    },
+
+    kueche: {
+      sky: "#fff4e6",
+      bg: svg(`
+        <rect width="800" height="600" fill="#fff4e6"/>
+        <g opacity=".5">${Array.from({ length: 9 }, (_, r) => Array.from({ length: 14 }, (_, i) => `<rect x="${i * 60 + (r % 2) * 30}" y="${200 + r * 26}" width="56" height="22" fill="#ffe8cc" stroke="#ffd8a8"/>`).join("")).join("")}</g>
+        <rect y="430" width="800" height="170" fill="#868e96"/>
+        <g opacity=".3">${Array.from({ length: 10 }, (_, i) => `<rect x="${i * 80}" y="${430 + (i % 2) * 85}" width="80" height="85" fill="#495057"/>`).join("")}</g>
+        <!-- ตู้เย็น -->
+        <rect x="40" y="150" width="130" height="290" rx="10" fill="#f1f3f5" stroke="#ced4da" stroke-width="4"/>
+        <line x1="40" y1="250" x2="170" y2="250" stroke="#ced4da" stroke-width="4"/>
+        <rect x="150" y="190" width="8" height="40" rx="3" fill="#adb5bd"/><rect x="150" y="270" width="8" height="60" rx="3" fill="#adb5bd"/>
+        <rect x="60" y="270" width="40" height="40" fill="#ffec99" transform="rotate(-6 80 290)"/>
+        <text x="80" y="295" text-anchor="middle" font-family="'Patrick Hand',cursive" font-size="12" fill="#495057" transform="rotate(-6 80 290)">Milch!</text>
+        <!-- บอร์ดประกาศ -->
+        <rect x="230" y="70" width="230" height="150" rx="6" fill="#d9a066" stroke="#8b5a3c" stroke-width="8"/>
+        <g font-family="'Patrick Hand',cursive" font-size="14" fill="#343a40">
+          <g transform="rotate(-4 280 120)"><rect x="248" y="88" width="80" height="60" fill="#fff"/><text x="256" y="108">Sommerfest</text><text x="256" y="126">Fr, 17 Uhr</text></g>
+          <g class="sway"><rect x="350" y="92" width="90" height="56" fill="#d0ebff"/><text x="358" y="114">Bitte Tassen</text><text x="358" y="132">spülen! ☺</text></g>
+          <rect x="300" y="160" width="76" height="46" fill="#ffc9c9" transform="rotate(5 338 183)"/><text x="310" y="188" transform="rotate(5 338 183)">Kicker 🏆</text>
+        </g>
+        <!-- หน้าต่าง -->
+        <rect x="540" y="60" width="210" height="190" rx="6" fill="#a5d8ff"/>
+        <svg x="540" y="60" width="210" height="190" viewBox="0 0 210 190">${clouds()}<g fill="#91a7ff"><rect x="10" y="120" width="40" height="70"/><rect x="60" y="90" width="50" height="100"/><rect x="150" y="110" width="50" height="80"/></g></svg>
+        <rect x="540" y="60" width="210" height="190" rx="6" fill="none" stroke="#fff" stroke-width="10"/>
+        <!-- ชั้นแก้ว -->
+        <rect x="540" y="290" width="210" height="10" fill="#8b5a3c"/>
+        <g>${["#fa5252", "#4dabf7", "#ffd43b", "#51cf66", "#845ef7"].map((c, i) => `<rect x="${552 + i * 40}" y="262" width="26" height="28" rx="4" fill="${c}"/>`).join("")}</g>
+        ${lamp(470)}
+      `),
+      fg: svg(`
+        <rect x="-20" y="482" width="840" height="140" fill="#f8f9fa"/>
+        <rect x="-20" y="468" width="840" height="18" rx="4" fill="#ced4da"/>
+        <g transform="translate(600 370)">
+          <rect x="0" y="0" width="110" height="100" rx="10" fill="#343a40"/><rect x="10" y="10" width="90" height="26" rx="4" fill="#495057"/>
+          <circle cx="26" cy="23" r="6" fill="#51cf66" class="blink-light"/><rect x="40" y="40" width="30" height="14" fill="#212529"/>
+          <path d="M42 72 L44 96 L66 96 L68 72Z" fill="#fff"/>
+          <g class="steam" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"><path d="M50 66 q-6 -12 0 -24"/><path d="M60 66 q6 -12 0 -24"/></g>
+        </g>
+        <g transform="translate(120 430)"><path d="M0 40 L4 0 L36 0 L40 40Z" fill="#fab005"/><path d="M38 8 q14 2 8 18" stroke="#fab005" stroke-width="5" fill="none"/><text x="20" y="28" text-anchor="middle" font-size="14">♥</text></g>
+        <g transform="translate(220 444)"><rect width="100" height="28" rx="4" fill="#ffd8a8"/><circle cx="20" cy="8" r="10" fill="#c2410c"/><circle cx="48" cy="8" r="10" fill="#e8590c"/><circle cx="76" cy="8" r="10" fill="#c2410c"/></g>
       `),
     },
   };
