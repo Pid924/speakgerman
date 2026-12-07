@@ -136,16 +136,20 @@
   }
 
   // ======================= โหมดวิดีโอ (เวอร์ชัน /video/) =======================
-  // ถ้าหน้าเว็บกำหนด window.VIDEO_MODE = { base: "clips/" } ระบบจะโหลด clips/manifest.json
+  // ถ้าหน้าเว็บกำหนด window.VIDEO_MODE = { base: "clips/" } ระบบจะหาไฟล์ clips/<nodeId>.mp4
   // แล้วเล่นวิดีโอ <nodeId>.mp4 แทนภาพวาด+เสียงสังเคราะห์ ถ้าไม่มีคลิป จะกลับไปใช้ภาพวาดเหมือนเดิม
   const VM = window.VIDEO_MODE || null;
-  let clips = {};
-  if (VM) {
-    fetch(VM.base + "manifest.json", { cache: "no-cache" })
-      .then((r) => (r.ok ? r.json() : {}))
-      .then((m) => { clips = m.clips || {}; })
-      .catch(() => {});
+  // ตรวจว่ามีไฟล์ <nodeId>.mp4 ในโฟลเดอร์ clips หรือไม่ (ไม่ต้องแก้ไฟล์อื่น แค่อัปโหลดคลิปก็ใช้ได้เลย)
+  const clips = {};
+  function probeClips() {
+    if (!VM) return Promise.resolve();
+    const ids = Object.keys(STORY).filter((id) => STORY[id].speaker && !(id in clips));
+    return Promise.all(ids.map((id) =>
+      fetch(VM.base + id + ".mp4", { method: "HEAD", cache: "no-cache" })
+        .then((r) => { clips[id] = r.ok ? id + ".mp4" : null; })
+        .catch(() => { clips[id] = null; })));
   }
+  probeClips();
   function clipFor(id) { return VM && clips[id] ? VM.base + clips[id] : null; }
   function playClip(src) {
     let v = $("npc-video");

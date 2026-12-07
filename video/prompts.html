@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>คำสั่งสร้างวิดีโอสำหรับ Gemini</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet" />
+<style>
+  body { font-family: "Sarabun", sans-serif; max-width: 860px; margin: 0 auto; padding: 16px; background: #fffaf3; color: #2b2118; }
+  h1 { color: #d9480f; margin-bottom: 4px; }
+  h2 { margin-top: 32px; border-bottom: 3px solid #f0c9a8; padding-bottom: 4px; }
+  .steps { background: #fff; border-radius: 14px; padding: 12px 16px 12px 34px; line-height: 1.7; box-shadow: 0 2px 10px rgba(0,0,0,.06); }
+  .card { background: #fff; border-radius: 14px; padding: 12px 14px; margin: 10px 0; box-shadow: 0 2px 10px rgba(0,0,0,.06); }
+  .card.done { opacity: .55; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .file { font-family: ui-monospace, monospace; background: #ffe8d6; color: #b03a0c; padding: 2px 8px; border-radius: 6px; font-weight: 700; }
+  .who { color: #7a6a5c; font-size: 14px; }
+  .de { font-weight: 700; margin: 6px 0 2px; }
+  .th { color: #7a6a5c; font-size: 14px; }
+  pre { white-space: pre-wrap; background: #f8f9fa; border-radius: 10px; padding: 10px; font-size: 13px; margin: 8px 0 0; }
+  button { font: inherit; font-weight: 700; border: 0; border-radius: 999px; padding: 6px 14px; background: #d9480f; color: #fff; cursor: pointer; }
+  button.copied { background: #2b8a3e; }
+  .status { font-size: 13px; font-weight: 700; }
+  .ok { color: #2b8a3e; } .no { color: #c92a2a; }
+  .progress { font-weight: 700; }
+  details summary { cursor: pointer; color: #7a6a5c; font-size: 14px; margin-top: 6px; }
+</style>
+</head>
+<body>
+<h1>🎬 คำสั่งสร้างวิดีโอด้วย Gemini</h1>
+<p>หน้านี้สร้างคำสั่ง (prompt) สำหรับทุกประโยคในเกมให้อัตโนมัติ ใช้กับแอป Gemini (Google AI Pro) ได้เลย ไม่ต้องใช้ API key</p>
+<ol class="steps">
+  <li><b>สร้างรูปตัวละครก่อน</b> (ทำครั้งเดียวต่อตัวละคร): คัดลอกคำสั่งในหัวข้อ "รูปตัวละคร" ไปวางใน Gemini แล้วบันทึกรูปที่ชอบไว้</li>
+  <li><b>สร้างวิดีโอทีละประโยค:</b> ใน Gemini เลือกเครื่องมือสร้างวิดีโอ แนบรูปของตัวละครนั้น แล้ววางคำสั่งของประโยคนั้น</li>
+  <li><b>ดาวน์โหลดวิดีโอ</b> แล้วเปลี่ยนชื่อไฟล์ให้ตรงกับชื่อสีส้ม เช่น <span class="file">job_start.mp4</span></li>
+  <li><b>อัปโหลดขึ้น GitHub:</b> เปิด <a href="https://github.com/Pid924/speakgerman/upload/main/video/clips" target="_blank">หน้าอัปโหลดโฟลเดอร์ video/clips</a> ลากไฟล์ลงไป แล้วกด <b>Commit changes</b> (อัปโหลดทีละหลายไฟล์ได้)</li>
+  <li>รอ 1-2 นาที เกมเวอร์ชันวิดีโอจะใช้คลิปนั้นเองอัตโนมัติ และหน้านี้จะขึ้น ✅ ให้ประโยคที่มีคลิปแล้ว</li>
+</ol>
+<p class="progress" id="progress"></p>
+<div id="chars"></div>
+<div id="list"></div>
+
+<script src="../story.js"></script>
+<script>
+// คำอธิบายตัวละครให้ตรงกับภาพวาดในเกม
+const LOOKS = {
+  lena: "a friendly German barista woman in her late 20s, long red hair in a ponytail, small gold earrings, green T-shirt with a cream apron",
+  kontrolleur: "a German public transport ticket inspector in his 50s, round glasses, grey-brown moustache, navy blue uniform jacket and cap, red tie, holding a ticket scanner",
+  aerztin: "a warm, professional female doctor in her 40s, dark hair in a bun, blue glasses, white coat with a stethoscope",
+  vermieterin: "a kind elderly German landlady around 70, grey hair in a bun, purple glasses, purple cardigan and pearl necklace",
+  chef: "a confident HR manager in his 40s, short black hair, neat black beard, dark grey suit, white shirt and teal tie",
+  jonas: "a relaxed German office colleague in his late 20s, curly brown hair, teal sweater over a white T-shirt, company ID badge",
+  max: "a friendly German man around 30, short blond hair, short blond beard, round glasses, red checked flannel shirt",
+};
+const PLACES = {
+  cafe: "a cosy Berlin café with a coffee machine, chalkboard menu and warm lights",
+  ubahn: "inside a Berlin U-Bahn train carriage with yellow handrails, the train is moving",
+  praxis: "a bright, clean family doctor's consultation room with an eye chart on the wall",
+  wohnung: "an empty sunny Berlin Altbau apartment with tall windows and wooden floor",
+  buero: "a modern glass office meeting room with a city view",
+  kueche: "a small office kitchen with a coffee machine and a notice board",
+  maxroom: "a cosy Berlin Altbau living room with bookshelves, a sofa and papers on the table",
+};
+const SCN_OF = {}; // nodeId -> scene (ฉากล่าสุดตามเส้นทาง)
+SCENARIOS.forEach((s) => {
+  const walk = (id, scene) => {
+    const n = STORY[id];
+    const sc = n.scene || scene;
+    if (SCN_OF[id]) return;
+    SCN_OF[id] = sc;
+    (n.options || []).forEach((o) => walk(o.next, sc));
+  };
+  walk(s.start, null);
+});
+
+function videoPrompt(id) {
+  const n = STORY[id];
+  return `Realistic, cinematic 8-second video. Use the attached image as the character: ${LOOKS[n.speaker]}. ` +
+    `Setting: ${PLACES[SCN_OF[id]] || "Berlin"}. Medium close-up, the character looks at the camera as if talking to the viewer, natural gestures. ` +
+    `The character says exactly this sentence in clear standard German, at a calm, learner-friendly pace, with accurate lip sync: "${n.de}" ` +
+    `Only this sentence, nothing else. No subtitles, no text on screen, no background music, only natural room sound.`;
+}
+function imagePrompt(key) {
+  return `Photorealistic portrait photo, front-facing, head and shoulders, neutral friendly expression, soft natural light, plain background: ${LOOKS[key]}.`;
+}
+
+function copyBtn(text) {
+  const b = document.createElement("button");
+  b.textContent = "📋 คัดลอกคำสั่ง";
+  b.onclick = () => navigator.clipboard.writeText(text).then(() => { b.textContent = "✅ คัดลอกแล้ว"; b.classList.add("copied"); setTimeout(() => { b.textContent = "📋 คัดลอกคำสั่ง"; b.classList.remove("copied"); }, 1500); });
+  return b;
+}
+
+// รูปตัวละคร
+const chars = document.getElementById("chars");
+chars.innerHTML = "<h2>👤 รูปตัวละคร (ทำก่อน)</h2>";
+Object.keys(LOOKS).forEach((k) => {
+  const c = document.createElement("div");
+  c.className = "card";
+  c.innerHTML = `<div class="row"><b>${CHARACTERS[k].name}</b><span class="who">${CHARACTERS[k].role}</span></div><pre></pre>`;
+  c.querySelector("pre").textContent = imagePrompt(k);
+  c.querySelector(".row").appendChild(copyBtn(imagePrompt(k)));
+  chars.appendChild(c);
+});
+
+// วิดีโอแต่ละประโยค
+const list = document.getElementById("list");
+let total = 0, done = 0;
+const prog = () => (document.getElementById("progress").textContent = `มีคลิปแล้ว ${done}/${total} ประโยค`);
+SCENARIOS.forEach((s) => {
+  const h = document.createElement("h2");
+  h.textContent = `${s.emoji} ${s.title} · ${s.th}`;
+  list.appendChild(h);
+  Object.keys(SCN_OF).filter((id) => STORY[id].speaker && Object.keys(SCN_OF).indexOf(id) >= 0)
+    .filter((id) => { // เฉพาะโหนดของเรื่องนี้
+      const seen = new Set(); const st = [s.start];
+      while (st.length) { const x = st.pop(); if (seen.has(x)) continue; seen.add(x); (STORY[x].options || []).forEach((o) => st.push(o.next)); }
+      return seen.has(id);
+    })
+    .forEach((id) => {
+      total++;
+      const n = STORY[id];
+      const p = videoPrompt(id);
+      const c = document.createElement("div");
+      c.className = "card";
+      c.innerHTML = `<div class="row"><span class="file">${id}.mp4</span><span class="who">${CHARACTERS[n.speaker].name}</span><span class="status"></span></div>
+        <div class="de"></div><div class="th"></div><details><summary>ดูคำสั่งเต็ม</summary><pre></pre></details>`;
+      c.querySelector(".de").textContent = n.de;
+      c.querySelector(".th").textContent = n.th;
+      c.querySelector("pre").textContent = p;
+      c.querySelector(".row").appendChild(copyBtn(p));
+      list.appendChild(c);
+      fetch("clips/" + id + ".mp4", { method: "HEAD", cache: "no-cache" }).then((r) => {
+        const st = c.querySelector(".status");
+        if (r.ok) { done++; st.textContent = "✅ มีคลิปแล้ว"; st.className = "status ok"; c.classList.add("done"); }
+        else { st.textContent = "ยังไม่มีคลิป"; st.className = "status no"; }
+        prog();
+      }).catch(() => {});
+    });
+});
+prog();
+</script>
+</body>
+</html>
