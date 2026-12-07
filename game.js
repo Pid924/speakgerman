@@ -135,6 +135,41 @@
     return { results, best: order[0], second: order[1] };
   }
 
+  // ======================= โหมดวิดีโอ (เวอร์ชัน /video/) =======================
+  // ถ้าหน้าเว็บกำหนด window.VIDEO_MODE = { base: "clips/" } ระบบจะโหลด clips/manifest.json
+  // แล้วเล่นวิดีโอ <nodeId>.mp4 แทนภาพวาด+เสียงสังเคราะห์ ถ้าไม่มีคลิป จะกลับไปใช้ภาพวาดเหมือนเดิม
+  const VM = window.VIDEO_MODE || null;
+  let clips = {};
+  if (VM) {
+    fetch(VM.base + "manifest.json", { cache: "no-cache" })
+      .then((r) => (r.ok ? r.json() : {}))
+      .then((m) => { clips = m.clips || {}; })
+      .catch(() => {});
+  }
+  function clipFor(id) { return VM && clips[id] ? VM.base + clips[id] : null; }
+  function playClip(src) {
+    let v = $("npc-video");
+    if (!v) {
+      v = document.createElement("video");
+      v.id = "npc-video";
+      v.className = "npc-video";
+      v.playsInline = true;
+      v.setAttribute("playsinline", "");
+      v.preload = "auto";
+      $("stage").appendChild(v);
+    }
+    if (!v.src.endsWith(src)) v.src = src;
+    v.currentTime = 0;
+    v.classList.remove("hidden");
+    $("stage").classList.add("has-video");
+    v.play().catch(() => { v.muted = true; v.play().catch(() => {}); });
+  }
+  function hideClip() {
+    const v = $("npc-video");
+    if (v) { v.pause(); v.classList.add("hidden"); }
+    $("stage").classList.remove("has-video");
+  }
+
   // ======================= ฉาก & ตัวละคร =======================
   function setScene(id) {
     if (state.scene === id) return;
@@ -181,7 +216,9 @@
     $("type-box").classList.toggle("hidden", !!SR);
     state.busy = false;
     $("btn-mic").disabled = false;
-    setTimeout(() => speak(node.de, { gender: CHARACTERS[node.speaker].gender }), 350);
+    const clip = clipFor(id);
+    if (clip) { stopSpeaking(); playClip(clip); }
+    else { hideClip(); setTimeout(() => speak(node.de, { gender: CHARACTERS[node.speaker].gender }), 350); }
   }
 
   function renderOptions(options, match) {
@@ -354,6 +391,7 @@
       return;
     }
     stopSpeaking();
+    const v = $("npc-video"); if (v) v.pause();
     renderOptions(state.node.options, null);
     mic = { done: [], session: "", stopping: false, fatal: null, restarts: 0 };
     setMicUI(true);
@@ -382,6 +420,7 @@
   }
 
   function showEnding(node) {
+    hideClip();
     const e = node.ending;
     saveEnding(e.id);
     stopListening();
@@ -427,6 +466,7 @@
     goTo(scn.start);
   }
   function goHome() {
+    hideClip();
     stopListening();
     stopSpeaking();
     renderScenarios();
@@ -441,7 +481,12 @@
   $("btn-again").onclick = goHome;
   $("btn-home").onclick = goHome;
   $("btn-mic").onclick = startListening;
-  $("btn-replay").onclick = () => state.node && speak(state.node.de, { gender: CHARACTERS[state.node.speaker].gender });
+  $("btn-replay").onclick = () => {
+    if (!state.node) return;
+    const clip = clipFor(state.nodeId);
+    if (clip) playClip(clip);
+    else speak(state.node.de, { gender: CHARACTERS[state.node.speaker].gender });
+  };
   $("btn-show-type").onclick = () => { $("type-box").classList.remove("hidden"); $("type-input").focus(); };
   $("btn-type").onclick = submitTyped;
   $("type-input").addEventListener("keydown", (e) => { if (e.key === "Enter") submitTyped(); });

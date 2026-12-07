@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#d9480f" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>[Video] Neu in Berlin · เกมฝึกพูดภาษาเยอรมัน B1</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&family=Fredoka:wght@500;700&family=Patrick+Hand&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../style.css" />
+</head>
+<body>
+  <!-- หน้าเริ่มเกม -->
+  <section id="title-screen" class="screen active">
+    <div class="backdrop" id="title-bg"></div>
+    <div class="title-char" id="title-char"></div>
+    <div class="card title-card">
+      <div class="video-badge">🎬 เวอร์ชันวิดีโอ AI (ทดลอง)</div>
+      <div class="logo">Neu in <span>Berlin</span></div>
+      <p class="subtitle">เกมฝึกพูดภาษาเยอรมัน ระดับ B1 · 6 สถานการณ์</p>
+      <ol class="howto">
+        <li>ตัวละครจะพูดภาษาเยอรมันกับคุณ แต่ละบทมีคำตอบให้ <b>2 แบบ</b></li>
+        <li>กด <b>🎤</b> แล้วอ่านแบบที่อยากตอบให้<b>ครบทุกคำ</b> อ่านจบแล้วกด <b>⏹</b> เพื่อส่ง</li>
+        <li>คำตอบที่เลือกจะพาไปสู่<b>ฉากจบที่ต่างกัน</b></li>
+      </ol>
+      <p id="support-note" class="note"></p>
+      <div class="opts">
+        <label class="toggle"><input type="checkbox" id="opt-showth" checked /> แสดงคำแปลไทย</label>
+        <label class="toggle"><input type="checkbox" id="opt-slow" /> ตัวละครพูดช้าลง</label>
+      </div>
+      <div class="pick-label">เลือกสถานการณ์:</div>
+      <div id="scenario-list" class="scenario-list"></div>
+    </div>
+  </section>
+
+  <!-- หน้าเล่นเกม -->
+  <section id="game-screen" class="screen">
+    <div id="stage" class="stage">
+      <div id="bg" class="layer"></div>
+      <div id="char" class="layer char-layer"></div>
+      <div id="fg" class="layer"></div>
+      <div id="scene-tag" class="scene-tag"></div>
+      <button id="btn-home" class="icon-btn home" title="กลับหน้าแรก">⌂</button>
+    </div>
+
+    <div class="panel">
+      <div id="dialog" class="dialog">
+        <div class="nametag" id="nametag"></div>
+        <div class="dlg-de"><span id="dlg-de"></span> <button id="btn-replay" class="mini" title="ฟังอีกครั้ง">🔊</button></div>
+        <div class="dlg-th" id="dlg-th"></div>
+      </div>
+
+      <div class="answer-label">💬 อ่านคำตอบที่เลือกออกเสียง</div>
+      <div id="options" class="options"></div>
+
+      <div class="mic-row">
+        <div id="feedback" class="feedback"></div>
+        <button id="btn-mic" class="mic" aria-label="กดแล้วพูด">
+          <span class="mic-icon">🎤</span>
+          <span class="mic-ring"></span>
+        </button>
+        <div id="mic-hint" class="mic-hint">กด 🎤 แล้วเริ่มพูด</div>
+      </div>
+
+      <div id="type-box" class="type-box hidden">
+        <input id="type-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="พิมพ์คำตอบภาษาเยอรมัน..." />
+        <button id="btn-type" class="btn primary">ส่ง</button>
+      </div>
+      <button id="btn-show-type" class="link-btn hidden">ไมค์ใช้ไม่ได้? พิมพ์แทน</button>
+    </div>
+  </section>
+
+  <!-- หน้าฉากจบ -->
+  <section id="end-screen" class="screen">
+    <div class="backdrop" id="end-bg"></div>
+    <div class="card end-card">
+      <div id="end-emoji" class="end-emoji"></div>
+      <div class="end-label">ENDE · ฉากจบ</div>
+      <h2 id="end-title"></h2>
+      <p id="end-text"></p>
+      <div id="end-stats" class="stats"></div>
+      <div id="end-collected" class="endings-collected"></div>
+      <div class="end-btns">
+        <button id="btn-retry" class="btn primary">เล่นเรื่องนี้อีกครั้ง 🔁</button>
+        <button id="btn-again" class="btn">เลือกสถานการณ์อื่น</button>
+      </div>
+    </div>
+  </section>
+
+  <script>window.VIDEO_MODE = { base: "clips/" };</script>
+  <script src="../story.js"></script>
+  <script src="../art.js"></script>
+  <script src="../game.js"></script>
+</body>
+</html>
