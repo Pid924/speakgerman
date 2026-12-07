@@ -2,27 +2,32 @@
 <html lang="th">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Sprich mit mir! · เกมฝึกสนทนาภาษาเยอรมัน</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#d9480f" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Neu in Berlin · เกมฝึกพูดภาษาเยอรมัน B1</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&family=Fredoka:wght@500;700&family=Patrick+Hand&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <!-- หน้าเริ่มเกม -->
   <section id="title-screen" class="screen active">
+    <div class="backdrop" id="title-bg"></div>
+    <div class="title-char" id="title-char"></div>
     <div class="card title-card">
-      <div class="big-emoji">🇩🇪 💬</div>
-      <h1>Sprich mit mir!</h1>
-      <p class="subtitle">เกมฝึกสนทนาภาษาเยอรมัน</p>
+      <div class="logo">Neu in <span>Berlin</span></div>
+      <p class="subtitle">เกมฝึกพูดภาษาเยอรมัน ระดับ B1</p>
       <ol class="howto">
-        <li>ตัวละครจะพูดภาษาเยอรมันกับคุณ (มีคำแปลไทย)</li>
-        <li>กด <b>🎤 พูด</b> แล้ว<b>อ่านประโยคตอบออกเสียง</b> ต้องอ่านผ่านถึงจะไปต่อได้</li>
-        <li>บางจุดจะมีให้เลือกคำตอบ ซึ่งพาไปสู่<b>ฉากจบที่ต่างกัน</b></li>
+        <li>ตัวละครจะพูดภาษาเยอรมันกับคุณ</li>
+        <li>มีคำตอบให้ <b>2 แบบ</b> กดปุ่ม <b>🎤</b> แล้ว<b>อ่านแบบที่อยากตอบ</b>ออกเสียง</li>
+        <li>คำตอบที่เลือกจะพาไปสู่<b>ฉากจบที่ต่างกัน</b> (มี 9 ฉากจบ)</li>
       </ol>
       <p id="support-note" class="note"></p>
-      <label class="toggle"><input type="checkbox" id="opt-autospeak" checked /> ให้ตัวละครพูดออกเสียงอัตโนมัติ</label>
-      <label class="toggle"><input type="checkbox" id="opt-showth" checked /> แสดงคำแปลภาษาไทย</label>
+      <div class="opts">
+        <label class="toggle"><input type="checkbox" id="opt-showth" checked /> แสดงคำแปลไทย</label>
+        <label class="toggle"><input type="checkbox" id="opt-slow" /> ตัวละครพูดช้าลง</label>
+      </div>
       <button id="btn-start" class="btn primary big">เริ่มเล่น ▶</button>
       <div id="endings-collected" class="endings-collected"></div>
     </div>
@@ -30,41 +35,48 @@
 
   <!-- หน้าเล่นเกม -->
   <section id="game-screen" class="screen">
-    <header class="topbar">
-      <span id="scene-title"></span>
-      <button id="btn-home" class="btn ghost small" title="กลับหน้าแรก">🏠</button>
-    </header>
+    <div id="stage" class="stage">
+      <div id="bg" class="layer"></div>
+      <div id="char" class="layer char-layer"></div>
+      <div id="fg" class="layer"></div>
+      <div id="scene-tag" class="scene-tag"></div>
+      <button id="btn-home" class="icon-btn home" title="กลับหน้าแรก">⌂</button>
+    </div>
 
-    <div id="chat" class="chat"></div>
-
-    <div id="player-panel" class="player-panel">
-      <!-- ตัวเลือก -->
-      <div id="choices" class="choices hidden"></div>
-
-      <!-- ประโยคที่ต้องอ่าน -->
-      <div id="read-box" class="read-box hidden">
-        <div class="read-label">🗣️ อ่านประโยคนี้ออกเสียง:</div>
-        <div id="read-de" class="read-de"></div>
-        <div id="read-th" class="read-th"></div>
-        <div id="heard" class="heard"></div>
-        <div class="read-actions">
-          <button id="btn-listen" class="btn ghost">🔊 ฟังตัวอย่าง</button>
-          <button id="btn-mic" class="btn primary">🎤 พูด</button>
-        </div>
-        <div id="type-box" class="type-box hidden">
-          <input id="type-input" type="text" autocomplete="off" spellcheck="false" placeholder="พิมพ์ประโยคภาษาเยอรมันด้านบน" />
-          <button id="btn-type" class="btn">ส่ง</button>
-        </div>
-        <button id="btn-show-type" class="link-btn hidden">ไมค์ใช้ไม่ได้? พิมพ์แทน</button>
+    <div class="panel">
+      <div id="dialog" class="dialog">
+        <div class="nametag" id="nametag"></div>
+        <div class="dlg-de"><span id="dlg-de"></span> <button id="btn-replay" class="mini" title="ฟังอีกครั้ง">🔊</button></div>
+        <div class="dlg-th" id="dlg-th"></div>
       </div>
+
+      <div class="answer-label">💬 อ่านคำตอบที่เลือกออกเสียง</div>
+      <div id="options" class="options"></div>
+
+      <div id="feedback" class="feedback"></div>
+
+      <div class="mic-row">
+        <button id="btn-mic" class="mic" aria-label="กดแล้วพูด">
+          <span class="mic-icon">🎤</span>
+          <span class="mic-ring"></span>
+        </button>
+        <div id="mic-hint" class="mic-hint">กดแล้วพูด</div>
+      </div>
+
+      <div id="type-box" class="type-box hidden">
+        <input id="type-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="พิมพ์คำตอบภาษาเยอรมัน..." />
+        <button id="btn-type" class="btn primary">ส่ง</button>
+      </div>
+      <button id="btn-show-type" class="link-btn hidden">ไมค์ใช้ไม่ได้? พิมพ์แทน</button>
     </div>
   </section>
 
   <!-- หน้าฉากจบ -->
   <section id="end-screen" class="screen">
+    <div class="backdrop" id="end-bg"></div>
     <div class="card end-card">
-      <div id="end-emoji" class="big-emoji"></div>
-      <div class="end-label">ฉากจบ</div>
+      <div id="end-emoji" class="end-emoji"></div>
+      <div class="end-label">ENDE · ฉากจบ</div>
       <h2 id="end-title"></h2>
       <p id="end-text"></p>
       <div id="end-stats" class="stats"></div>
@@ -74,6 +86,7 @@
   </section>
 
   <script src="story.js"></script>
+  <script src="art.js"></script>
   <script src="game.js"></script>
 </body>
 </html>
