@@ -8,12 +8,13 @@
 // =====================================================================
 
 const CHARACTERS = {
-  lena: { name: "Lena", role: "บาริสต้าที่ Café Sonne" },
-  kontrolleur: { name: "Herr Krause", role: "เจ้าหน้าที่ตรวจตั๋ว" },
-  aerztin: { name: "Dr. Wagner", role: "แพทย์ประจำคลินิก" },
-  vermieterin: { name: "Frau Schmidt", role: "เจ้าของห้องเช่า" },
-  chef: { name: "Herr Yilmaz", role: "ผู้จัดการฝ่ายบุคคล" },
-  jonas: { name: "Jonas", role: "เพื่อนร่วมงาน" },
+  lena: { name: "Lena", role: "บาริสต้าที่ Café Sonne", gender: "f" },
+  kontrolleur: { name: "Herr Krause", role: "เจ้าหน้าที่ตรวจตั๋ว", gender: "m" },
+  aerztin: { name: "Dr. Wagner", role: "แพทย์ประจำคลินิก", gender: "f" },
+  vermieterin: { name: "Frau Schmidt", role: "เจ้าของห้องเช่า", gender: "f" },
+  chef: { name: "Herr Yilmaz", role: "ผู้จัดการฝ่ายบุคคล", gender: "m" },
+  jonas: { name: "Jonas", role: "เพื่อนร่วมงาน", gender: "m" },
+  max: { name: "Max", role: "เพื่อนชาวเยอรมัน", gender: "m" },
 };
 
 const SCENE_NAMES = {
@@ -27,6 +28,7 @@ const SCENE_NAMES = {
   wohnung: "Wohnungsbesichtigung · Prenzlauer Berg",
   buero: "Vorstellungsgespräch · TechNova GmbH",
   kueche: "Teeküche im Büro · Montagmorgen",
+  maxroom: "Bei Max · Altbauwohnung in Friedrichshain",
 };
 
 const STORY = {
@@ -712,6 +714,140 @@ Object.assign(STORY, {
 });
 
 // =====================================================================
+//  สถานการณ์ที่ 6: ขอให้เพื่อนช่วยเรื่องเอกสาร (Papierkram mit Max)
+// =====================================================================
+Object.assign(STORY, {
+  doc_start: {
+    scene: "maxroom", speaker: "max",
+    de: "Hey, schön dich zu sehen! Komm rein. Du hast am Telefon gesagt, dass du Hilfe mit einem Brief brauchst?",
+    th: "เฮ้ ดีใจที่ได้เจอ! เข้ามาสิ ที่โทรมาบอกว่าอยากให้ช่วยเรื่องจดหมายใช่ไหม?",
+    options: [
+      { de: "Ja, ich habe einen Brief von der Ausländerbehörde bekommen, aber ich verstehe das Amtsdeutsch nicht.",
+        th: "ใช่ ฉันได้จดหมายจากสำนักงานคนต่างชาติ แต่อ่านภาษาราชการไม่เข้าใจเลย", next: "doc_auslaender" },
+      { de: "Genau, ich soll plötzlich Rundfunkbeitrag bezahlen und weiß nicht, was das überhaupt ist.",
+        th: "ใช่ อยู่ ๆ ก็ต้องจ่ายค่าธรรมเนียมวิทยุโทรทัศน์ แต่ไม่รู้เลยว่ามันคืออะไร", next: "doc_rundfunk" },
+    ],
+  },
+  doc_auslaender: {
+    speaker: "max",
+    de: "Zeig mal her... Aha, dein Aufenthaltstitel läuft in sechs Wochen ab. Du musst ihn rechtzeitig verlängern lassen.",
+    th: "ขอดูหน่อย... อ๋อ ใบอนุญาตพำนักของนายจะหมดอายุในหกสัปดาห์ ต้องรีบไปต่ออายุให้ทันนะ",
+    options: [
+      { de: "Oh nein! Welche Unterlagen brauche ich denn für die Verlängerung?",
+        th: "โอ้ไม่นะ! ต้องใช้เอกสารอะไรบ้างสำหรับการต่ออายุ?", next: "doc_unterlagen" },
+      { de: "Kann ich den Termin online buchen, oder muss ich persönlich hingehen?",
+        th: "จองคิวออนไลน์ได้ไหม หรือต้องไปด้วยตัวเอง?", next: "doc_termin" },
+    ],
+  },
+  doc_unterlagen: {
+    speaker: "max",
+    de: "Du brauchst deinen Pass, ein biometrisches Foto, deinen Arbeitsvertrag und eine Meldebescheinigung. Hast du dich eigentlich schon angemeldet?",
+    th: "ต้องใช้พาสปอร์ต รูปถ่ายไบโอเมตริก สัญญาจ้างงาน และใบรับรองการแจ้งที่อยู่ ว่าแต่ไปแจ้งที่อยู่แล้วหรือยัง?",
+    options: [
+      { de: "Ja, ich habe mich gleich in der ersten Woche beim Bürgeramt angemeldet.",
+        th: "แจ้งแล้ว ไปแจ้งที่สำนักงานเขตตั้งแต่สัปดาห์แรกเลย", next: "doc_formular" },
+      { de: "Nein, das habe ich noch nicht gemacht. Ist das wirklich so wichtig?",
+        th: "ยังเลย มันสำคัญขนาดนั้นเลยเหรอ?", next: "doc_anmeldung" },
+    ],
+  },
+  doc_anmeldung: {
+    speaker: "max",
+    de: "Sehr wichtig! Ohne Anmeldung bekommst du keine Steuer-ID und oft auch kein Bankkonto. Das solltest du sofort erledigen.",
+    th: "สำคัญมาก! ถ้าไม่แจ้งที่อยู่ จะไม่ได้เลขประจำตัวผู้เสียภาษี และมักเปิดบัญชีธนาคารไม่ได้ด้วย ควรรีบไปจัดการเลย",
+    options: [
+      { de: "Danke, dass du mich daran erinnerst. Würdest du vielleicht mit zum Bürgeramt kommen?",
+        th: "ขอบใจที่เตือนนะ ไปสำนักงานเขตเป็นเพื่อนหน่อยได้ไหม?", next: "end_buergeramt" },
+      { de: "Das mache ich später, im Moment habe ich einfach zu viel Stress.",
+        th: "ไว้ทำทีหลังละกัน ตอนนี้เครียดเกินไป", next: "end_bussgeld" },
+    ],
+  },
+  doc_termin: {
+    speaker: "max",
+    de: "Online geht es zwar, aber die Termine sind oft wochenlang ausgebucht. Am besten schaust du jeden Morgen ganz früh nach.",
+    th: "จองออนไลน์ได้ แต่คิวมักเต็มเป็นสัปดาห์ ๆ ทางที่ดีคือเข้าไปเช็กทุกเช้าตั้งแต่เช้ามืด",
+    options: [
+      { de: "Gute Idee, dann stelle ich mir morgen einen Wecker für sechs Uhr.",
+        th: "ไอเดียดี งั้นพรุ่งนี้จะตั้งนาฬิกาปลุกตอนหกโมงเช้า", next: "end_termin" },
+      { de: "Das ist mir zu kompliziert. Könntest du nicht einfach für mich anrufen?",
+        th: "มันยุ่งยากเกินไปสำหรับฉัน นายช่วยโทรแทนให้ไม่ได้เหรอ?", next: "doc_anrufen" },
+    ],
+  },
+  doc_anrufen: {
+    speaker: "max",
+    de: "Na gut, aber nur dieses eine Mal. Beim nächsten Mal musst du selbst telefonieren, okay?",
+    th: "ก็ได้ แต่ครั้งนี้ครั้งเดียวนะ ครั้งหน้าต้องโทรเองแล้ว โอเคไหม?",
+    options: [
+      { de: "Versprochen! Und als Dankeschön lade ich dich danach zum Essen ein.",
+        th: "สัญญา! แล้วเป็นการขอบคุณ เดี๋ยวฉันเลี้ยงข้าวนายเอง", next: "end_freundschaft" },
+      { de: "Okay, aber ehrlich gesagt habe ich Angst, am Telefon Deutsch zu sprechen.",
+        th: "โอเค แต่บอกตรง ๆ ฉันกลัวการพูดเยอรมันทางโทรศัพท์", next: "end_telefon" },
+    ],
+  },
+  doc_formular: {
+    speaker: "max",
+    de: "Perfekt, dann füllen wir jetzt zusammen den Antrag aus. Wie lautet denn deine vollständige Adresse?",
+    th: "เยี่ยม งั้นมากรอกแบบฟอร์มคำร้องด้วยกันเลย ที่อยู่เต็ม ๆ ของนายคืออะไร?",
+    options: [
+      { de: "Ich wohne in der Schönhauser Allee, im dritten Stock bei Familie Weber.",
+        th: "ฉันอยู่ถนนเชินเฮาเซอร์อัลเล ชั้นสาม บ้านครอบครัวเวเบอร์", next: "end_formular" },
+      { de: "Moment, ich muss kurz nachschauen, ich kann mir die Hausnummer nie merken.",
+        th: "เดี๋ยวนะ ขอดูก่อน ฉันจำเลขที่บ้านไม่เคยได้เลย", next: "end_formular" },
+    ],
+  },
+  doc_rundfunk: {
+    speaker: "max",
+    de: "Ach, der Rundfunkbeitrag! Den muss in Deutschland jeder Haushalt bezahlen, auch wenn man gar keinen Fernseher hat.",
+    th: "อ๋อ ค่าธรรมเนียมวิทยุโทรทัศน์! ในเยอรมนีทุกครัวเรือนต้องจ่าย ถึงจะไม่มีทีวีก็ตาม",
+    options: [
+      { de: "Echt? Aber ich schaue doch nur Serien auf meinem Laptop!",
+        th: "จริงเหรอ? แต่ฉันดูแค่ซีรีส์ในแล็ปท็อปเองนะ!", next: "doc_rundfunk2" },
+      { de: "Und wie viel kostet das ungefähr, und wie kann ich das bezahlen?",
+        th: "แล้วราคาประมาณเท่าไหร่ และจ่ายยังไง?", next: "doc_rundfunk2" },
+    ],
+  },
+  doc_rundfunk2: {
+    speaker: "max",
+    de: "Etwa achtzehn Euro im Monat, aber nur einmal pro Wohnung. Wohnst du allein, oder teilst du dir die Wohnung mit jemandem?",
+    th: "ประมาณเดือนละสิบแปดยูโร แต่จ่ายแค่ครั้งเดียวต่อหนึ่งที่พัก นายอยู่คนเดียว หรือแชร์ห้องกับใคร?",
+    options: [
+      { de: "Ich wohne in einer WG mit zwei anderen Leuten.",
+        th: "ฉันอยู่ห้องแชร์กับอีกสองคน", next: "end_wg_teilen" },
+      { de: "Ich wohne allein in einer kleinen Einzimmerwohnung.",
+        th: "ฉันอยู่คนเดียวในห้องสตูดิโอเล็ก ๆ", next: "doc_allein" },
+    ],
+  },
+  doc_allein: {
+    speaker: "max",
+    de: "Dann musst du leider den vollen Betrag zahlen. Am einfachsten ist ein Lastschriftverfahren, dann vergisst du es nie.",
+    th: "งั้นก็ต้องจ่ายเต็มจำนวน วิธีที่ง่ายที่สุดคือตั้งหักบัญชีอัตโนมัติ จะได้ไม่ลืม",
+    options: [
+      { de: "Alles klar, dann richte ich das gleich heute Abend online ein.",
+        th: "โอเค งั้นคืนนี้จะตั้งค่าออนไลน์เลย", next: "end_lastschrift" },
+      { de: "Ich ignoriere den Brief einfach erst mal, das hat doch noch Zeit.",
+        th: "ขอเมินจดหมายไปก่อนละกัน ยังมีเวลาอยู่", next: "end_mahnung" },
+    ],
+  },
+  end_buergeramt: { scene: "street", ending: { id: "buergeramt", emoji: "📝", title: "ไปสำนักงานเขตด้วยกัน",
+    text: "แม็กซ์ไปเป็นเพื่อนที่ Bürgeramt ได้ใบแจ้งที่อยู่ (Meldebescheinigung) ในวันเดียว ทีนี้ก็ต่อวีซ่าได้สบายแล้ว!" } },
+  end_bussgeld: { scene: "home", ending: { id: "bussgeld", emoji: "💶", title: "โดนค่าปรับเพราะแจ้งช้า",
+    text: "ในเยอรมนีต้องแจ้งที่อยู่ภายใน 2 สัปดาห์หลังย้ายเข้า คุณแจ้งช้าเลยโดนปรับ แถมต่อวีซ่าก็ล่าช้าไปอีก" } },
+  end_termin: { scene: "home", ending: { id: "termin", emoji: "⏰", title: "นักล่าคิวยามเช้า",
+    text: "ตื่นหกโมงเช้าสามวันติด ในที่สุดก็จองคิวได้! การต่ออายุใบอนุญาตพำนักผ่านไปด้วยดี ความอดทนให้ผลเสมอ" } },
+  end_freundschaft: { scene: "night", ending: { id: "freundschaft", emoji: "🍜", title: "มิตรภาพแลกด้วยอาหาร",
+    text: "แม็กซ์โทรจองคิวให้สำเร็จ คืนนั้นคุณเลยพาเขาไปกินร้านอาหารไทยเป็นการขอบคุณ แม็กซ์ติดใจแกงเขียวหวานมาก" } },
+  end_telefon: { scene: "maxroom", ending: { id: "telefon", emoji: "☎️", title: "ฝึกโทรศัพท์กับแม็กซ์",
+    text: "แม็กซ์เสนอให้ฝึกโทรศัพท์จำลองกันทุกสัปดาห์ ไม่นานคุณก็โทรนัดหมอและราชการเป็นภาษาเยอรมันได้เองอย่างมั่นใจ" } },
+  end_formular: { scene: "maxroom", ending: { id: "formular", emoji: "✅", title: "เอกสารครบ พร้อมยื่น",
+    text: "คุณกับแม็กซ์กรอกแบบฟอร์มจนเสร็จ เอกสารครบทุกอย่าง การต่ออายุใบอนุญาตพำนักผ่านฉลุย Papierkram ก็ไม่น่ากลัวอีกต่อไป!" } },
+  end_wg_teilen: { scene: "home", ending: { id: "wg_teilen", emoji: "👥", title: "หารสามสบายกระเป๋า",
+    text: "ในห้องแชร์ต้องจ่ายแค่บ้านละครั้ง คุณกับเพื่อนร่วมห้องเลยหารกันคนละหกยูโรต่อเดือน ง่ายนิดเดียว!" } },
+  end_lastschrift: { scene: "maxroom", ending: { id: "lastschrift", emoji: "💳", title: "ตั้งหักบัญชีเรียบร้อย",
+    text: "คุณตั้งหักบัญชีอัตโนมัติ (Lastschrift) ทุกอย่างจ่ายตรงเวลา ไม่มีจดหมายทวงอีกเลย เป็นผู้ใหญ่ในเยอรมนีเต็มตัวแล้ว!" } },
+  end_mahnung: { scene: "home", ending: { id: "mahnung", emoji: "📬", title: "จดหมายทวงหนี้",
+    text: "สามเดือนต่อมา จดหมายทวง (Mahnung) มาพร้อมค่าธรรมเนียมเพิ่ม บทเรียน: จดหมายจากราชการเยอรมันห้ามเมินเด็ดขาด!" } },
+});
+
+// =====================================================================
 //  รายการสถานการณ์ (หน้าเลือกเรื่อง)
 // =====================================================================
 const SCENARIOS = [
@@ -725,4 +861,6 @@ const SCENARIOS = [
     endings: ["zusage", "probetag", "absage"] },
   { id: "kollege", emoji: "🧑‍💻", title: "Small Talk im Büro", th: "คุยกับเพื่อนร่วมงาน", start: "kol_start",
     endings: ["afterwork", "teamwork", "profi", "kochen", "currywurst", "stress"] },
+  { id: "papiere", emoji: "📄", title: "Papierkram mit Max", th: "ขอเพื่อนช่วยเรื่องเอกสาร", start: "doc_start",
+    endings: ["formular", "buergeramt", "termin", "freundschaft", "telefon", "lastschrift", "wg_teilen", "bussgeld", "mahnung"] },
 ];

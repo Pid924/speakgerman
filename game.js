@@ -21,14 +21,17 @@
   };
 
   // ======================= เสียงพูด (TTS) =======================
-  let deVoice = null;
+  // เลือกเสียงตามเพศของตัวละคร ถ้าเครื่องไม่มีเสียงผู้ชาย จะใช้เสียงปกติแต่ลด pitch ลง
+  const MALE_RE = /(stefan|conrad|killian|florian|ralf|bernd|markus|martin|yannick|viktor|hans|jonas|kasper|male\b|männlich|-deg-|-deh-|-nfh-)/i;
+  const FEMALE_RE = /(katja|amala|seraphina|louisa|hedda|anna|petra|helena|marlene|vicki|female|weiblich|google deutsch|-deb-|-dea-)/i;
+  const voices = { m: null, f: null, any: null };
   function pickVoice() {
     if (!canSpeak) return;
-    const v = speechSynthesis.getVoices();
-    deVoice =
-      v.find((x) => x.lang === "de-DE" && /google|natural|premium|enhanced|anna|petra|helena/i.test(x.name)) ||
-      v.find((x) => x.lang === "de-DE") ||
-      v.find((x) => x.lang && x.lang.toLowerCase().startsWith("de")) || null;
+    const de = speechSynthesis.getVoices().filter((x) => x.lang && x.lang.toLowerCase().replace("_", "-").startsWith("de"));
+    const best = (list) => list.find((x) => /natural|online|premium|enhanced|neural/i.test(x.name)) || list[0] || null;
+    voices.m = best(de.filter((x) => MALE_RE.test(x.name) || MALE_RE.test(x.voiceURI || "")));
+    voices.f = best(de.filter((x) => FEMALE_RE.test(x.name) && !MALE_RE.test(x.name)));
+    voices.any = best(de.filter((x) => x.lang === "de-DE")) || de[0] || null;
   }
   if (canSpeak) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
 
@@ -36,7 +39,7 @@
   function setTalking(on) {
     $("char").classList.toggle("talking", on);
   }
-  function speak(text, { rate, talk = true } = {}) {
+  function speak(text, { rate, talk = true, gender } = {}) {
     clearTimeout(talkTimer);
     const r = rate || ($("opt-slow").checked ? 0.75 : 0.95);
     // เผื่อ TTS ไม่ทำงาน ให้ปากขยับตามความยาวประโยค
@@ -46,7 +49,16 @@
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
     u.lang = "de-DE";
-    if (deVoice) u.voice = deVoice;
+    let voice = voices.any, pitch = 1;
+    if (gender === "m") {
+      if (voices.m) voice = voices.m;
+      else pitch = 0.55; // ไม่มีเสียงผู้ชายในเครื่อง: ทำเสียงให้ทุ้มลง
+    } else if (gender === "f") {
+      voice = voices.f || voices.any;
+      if (voice && MALE_RE.test(voice.name)) pitch = 1.3;
+    }
+    if (voice) u.voice = voice;
+    u.pitch = pitch;
     u.rate = r;
     if (talk) {
       u.onstart = () => { clearTimeout(talkTimer); setTalking(true); talkTimer = setTimeout(() => setTalking(false), fallbackMs + 4000); };
@@ -169,7 +181,7 @@
     $("type-box").classList.toggle("hidden", !!SR);
     state.busy = false;
     $("btn-mic").disabled = false;
-    setTimeout(() => speak(node.de), 350);
+    setTimeout(() => speak(node.de, { gender: CHARACTERS[node.speaker].gender }), 350);
   }
 
   function renderOptions(options, match) {
@@ -429,7 +441,7 @@
   $("btn-again").onclick = goHome;
   $("btn-home").onclick = goHome;
   $("btn-mic").onclick = startListening;
-  $("btn-replay").onclick = () => state.node && speak(state.node.de);
+  $("btn-replay").onclick = () => state.node && speak(state.node.de, { gender: CHARACTERS[state.node.speaker].gender });
   $("btn-show-type").onclick = () => { $("type-box").classList.remove("hidden"); $("type-input").focus(); };
   $("btn-type").onclick = submitTyped;
   $("type-input").addEventListener("keydown", (e) => { if (e.key === "Enter") submitTyped(); });

@@ -35,6 +35,13 @@ const ART = (() => {
          <path d="M114 312 L126 312 L130 376 L120 390 L110 376Z" fill="#0ca678"/>
          <path d="M98 302 L120 380 L80 334Z M142 302 L120 380 L160 334Z" fill="#212529"/>
          <path d="M150 350 L170 350 L166 360 L154 360Z" fill="#fff"/>`;
+      case "flannel":
+        return `<path d="${TORSO}" fill="#c92a2a"/>
+         <g stroke="#7a1414" stroke-width="5" opacity=".55">${[50, 80, 110, 140, 170, 200].map((x) => `<line x1="${x}" y1="320" x2="${x}" y2="420"/>`).join("")}${[340, 370, 400].map((y) => `<line x1="30" y1="${y}" x2="210" y2="${y}"/>`).join("")}</g>
+         <g stroke="#ffa8a8" stroke-width="2" opacity=".6">${[65, 125, 185].map((x) => `<line x1="${x}" y1="320" x2="${x}" y2="420"/>`).join("")}</g>
+         <path d="M98 302 L120 340 L142 302Z" fill="#343a40"/>
+         <path d="M96 302 L120 340 L100 350Z M144 302 L120 340 L140 350Z" fill="#a61e1e"/>
+         <line x1="120" y1="340" x2="120" y2="420" stroke="#7a1414" stroke-width="3"/>`;
       case "sweater":
         return `<path d="${TORSO}" fill="#0b7285"/>
          <path d="M96 302 Q120 330 144 302 L150 312 Q120 344 90 312Z" fill="#e3fafc"/>
@@ -134,6 +141,8 @@ const ART = (() => {
       brow: "#868e96", hairStyle: "bun", outfit: "cardigan", glasses: "#862e9c", wrinkles: true }),
     jonas: character({ id: "jonas", skin: "#f3cfb0", skinShade: "#dcae8a", hair: "#8d5524", hairDark: "#5e3816",
       hairStyle: "curly", outfit: "sweater" }),
+    max: character({ id: "max", skin: "#f8d9bf", skinShade: "#e2b593", hair: "#f2c14e", hairDark: "#c9952a",
+      hairStyle: "short", outfit: "flannel", glasses: "#495057", beard: true }),
     chef: character({ id: "chef", skin: "#e0b088", skinShade: "#c48f66", hair: "#212529", hairDark: "#111",
       hairStyle: "short", outfit: "suit", beard: true }),
   };
@@ -480,6 +489,46 @@ const ART = (() => {
         </g>
         <g transform="translate(120 430)"><path d="M0 40 L4 0 L36 0 L40 40Z" fill="#fab005"/><path d="M38 8 q14 2 8 18" stroke="#fab005" stroke-width="5" fill="none"/><text x="20" y="28" text-anchor="middle" font-size="14">♥</text></g>
         <g transform="translate(220 444)"><rect width="100" height="28" rx="4" fill="#ffd8a8"/><circle cx="20" cy="8" r="10" fill="#c2410c"/><circle cx="48" cy="8" r="10" fill="#e8590c"/><circle cx="76" cy="8" r="10" fill="#c2410c"/></g>
+      `),
+    },
+
+    maxroom: {
+      sky: "#f1f3f5",
+      bg: svg(`
+        <rect width="800" height="600" fill="#dbe4ff"/>
+        <rect y="0" width="800" height="24" fill="#fff"/>
+        <path d="M0 24 Q20 34 40 24 Q60 34 80 24 Q100 34 120 24 Q140 34 160 24 Q180 34 200 24 Q220 34 240 24 Q260 34 280 24 Q300 34 320 24 Q340 34 360 24 Q380 34 400 24 Q420 34 440 24 Q460 34 480 24 Q500 34 520 24 Q540 34 560 24 Q580 34 600 24 Q620 34 640 24 Q660 34 680 24 Q700 34 720 24 Q740 34 760 24 Q780 34 800 24" fill="#fff"/>
+        <rect y="440" width="800" height="160" fill="#b07d4f"/>
+        <g opacity=".3" stroke="#7a5230" stroke-width="3">${Array.from({ length: 12 }, (_, i) => `<line x1="0" y1="${452 + i * 14}" x2="800" y2="${452 + i * 14}"/>`).join("")}</g>
+        <!-- หน้าต่างอาคารเก่า -->
+        <rect x="520" y="60" width="200" height="300" rx="90" fill="#ffd8a8"/>
+        <svg x="520" y="60" width="200" height="300" viewBox="0 0 200 300"><rect width="200" height="300" fill="#ffc078"/>${clouds("#fff4e6", 0.9)}<g fill="#e8590c" opacity=".5"><rect x="0" y="200" width="60" height="100"/><rect x="70" y="170" width="50" height="130"/><rect x="130" y="210" width="70" height="90"/></g></svg>
+        <rect x="520" y="60" width="200" height="300" rx="90" fill="none" stroke="#fff" stroke-width="14"/>
+        <line x1="620" y1="60" x2="620" y2="360" stroke="#fff" stroke-width="8"/>
+        <!-- ชั้นหนังสือ -->
+        <g transform="translate(40 90)"><rect width="200" height="330" fill="#8b5a3c"/>
+          ${[0, 1, 2, 3].map((r) => `<rect x="8" y="${8 + r * 80}" width="184" height="72" fill="#5c3b25"/>` + Array.from({ length: 8 }, (_, i) => `<rect x="${14 + i * 22}" y="${20 + r * 80 + (i % 3) * 4}" width="16" height="${60 - (i % 3) * 4}" fill="${["#e64980", "#4dabf7", "#ffd43b", "#51cf66", "#845ef7", "#ff922b", "#f8f9fa", "#20c997"][(i + r * 3) % 8]}"/>`).join("")).join("")}
+        </g>
+        <!-- โปสเตอร์ -->
+        <g transform="rotate(3 350 150)"><rect x="290" y="80" width="130" height="170" fill="#fff" stroke="#343a40" stroke-width="4"/><circle cx="355" cy="140" r="34" fill="#fa5252"/><rect x="306" y="196" width="98" height="10" fill="#343a40"/><rect x="320" y="214" width="70" height="8" fill="#868e96"/></g>
+        <!-- โซฟา -->
+        <g transform="translate(260 330)"><rect x="0" y="30" width="260" height="90" rx="20" fill="#5c7cfa"/><rect x="10" y="0" width="240" height="60" rx="18" fill="#748ffc"/><rect x="-14" y="30" width="34" height="90" rx="14" fill="#4c6ef5"/><rect x="240" y="30" width="34" height="90" rx="14" fill="#4c6ef5"/></g>
+        <g class="sway" transform="translate(730 300)"><path d="M10 140 L50 140 L44 110 L16 110Z" fill="#e67700"/><g fill="#2f9e44"><ellipse cx="30" cy="66" rx="14" ry="46"/><ellipse cx="12" cy="84" rx="10" ry="30" transform="rotate(-25 12 84)"/><ellipse cx="48" cy="84" rx="10" ry="30" transform="rotate(25 48 84)"/></g></g>
+        ${lamp(400)}
+      `),
+      fg: svg(`
+        <rect x="-20" y="480" width="840" height="140" fill="#8b5a3c"/>
+        <rect x="-20" y="466" width="840" height="18" rx="4" fill="#a9714b"/>
+        <!-- เอกสารบนโต๊ะ -->
+        <g transform="translate(110 420) rotate(-8)">
+          <rect width="120" height="80" fill="#fff" stroke="#ced4da" stroke-width="2"/>
+          <rect x="10" y="10" width="50" height="8" fill="#1971c2"/><text x="64" y="18" font-family="sans-serif" font-size="9" fill="#495057">Amt</text>
+          ${[30, 42, 54, 66].map((y) => `<line x1="10" y1="${y}" x2="${y === 66 ? 70 : 108}" y2="${y}" stroke="#adb5bd" stroke-width="3"/>`).join("")}
+        </g>
+        <g transform="translate(240 440) rotate(6)"><rect width="110" height="60" fill="#f8f0e3" stroke="#d8c7a5" stroke-width="2"/><path d="M0 0 L55 34 L110 0" fill="none" stroke="#d8c7a5" stroke-width="2"/><circle cx="92" cy="14" r="8" fill="#fa5252"/></g>
+        <g transform="translate(600 420)"><path d="M0 0 L6 46 L38 46 L44 0Z" fill="#fff" stroke="#dee2e6"/><path d="M42 8 q16 2 10 20" stroke="#fff" stroke-width="5" fill="none"/>
+          <g class="steam" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M16 -4 q-5 -10 0 -20"/><path d="M28 -4 q5 -10 0 -20"/></g></g>
+        <g transform="translate(400 452)"><rect width="16" height="70" rx="3" fill="#fab005" transform="rotate(70)"/><path d="M-66 24 L-74 30 L-64 30Z" fill="#343a40"/></g>
       `),
     },
   };
