@@ -10,6 +10,9 @@
 const CHARACTERS = {
   lena: { name: "Lena", role: "บาริสต้าที่ Café Sonne" },
   kontrolleur: { name: "Herr Krause", role: "เจ้าหน้าที่ตรวจตั๋ว" },
+  aerztin: { name: "Dr. Wagner", role: "แพทย์ประจำคลินิก" },
+  vermieterin: { name: "Frau Schmidt", role: "เจ้าของห้องเช่า" },
+  chef: { name: "Herr Yilmaz", role: "ผู้จัดการฝ่ายบุคคล" },
 };
 
 const SCENE_NAMES = {
@@ -19,6 +22,9 @@ const SCENE_NAMES = {
   museum: "Museumsinsel",
   night: "Kreuzberg bei Nacht",
   home: "Deine neue Wohnung",
+  praxis: "Hausarztpraxis Dr. Wagner",
+  wohnung: "Wohnungsbesichtigung · Prenzlauer Berg",
+  buero: "Vorstellungsgespräch · TechNova GmbH",
 };
 
 const STORY = {
@@ -328,4 +334,285 @@ const STORY = {
   },
 };
 
-const ALL_ENDINGS = ["tandem", "museum", "kreuzberg", "online", "spaeter", "allein", "wohnung", "solo", "strafe"];
+
+// =====================================================================
+//  สถานการณ์ที่ 2: หาหมอ (Beim Arzt)
+// =====================================================================
+Object.assign(STORY, {
+  arzt_start: {
+    scene: "praxis", speaker: "aerztin",
+    de: "Guten Tag! Nehmen Sie bitte Platz. Was führt Sie heute zu mir?",
+    th: "สวัสดีค่ะ เชิญนั่งค่ะ วันนี้มีอาการอะไรมาคะ?",
+    options: [
+      { de: "Seit drei Tagen habe ich starke Kopfschmerzen und kann nachts kaum schlafen.",
+        th: "ฉันปวดหัวมากมาสามวันแล้ว และกลางคืนแทบนอนไม่หลับ", next: "arzt_kopf" },
+      { de: "Ich habe mir beim Joggen den Fuß verletzt, und jetzt ist er ziemlich geschwollen.",
+        th: "ฉันเจ็บเท้าตอนวิ่ง และตอนนี้มันบวมมาก", next: "arzt_fuss" },
+    ],
+  },
+  arzt_kopf: {
+    speaker: "aerztin",
+    de: "Hatten Sie in letzter Zeit viel Stress, oder haben Sie vielleicht zu wenig getrunken?",
+    th: "ช่วงนี้เครียดมากไหมคะ หรืออาจจะดื่มน้ำน้อยเกินไป?",
+    options: [
+      { de: "Ja, ich habe gerade sehr viel Stress bei der Arbeit, weil ein großes Projekt bald endet.",
+        th: "ใช่ ตอนนี้เครียดเรื่องงานมาก เพราะโปรเจกต์ใหญ่ใกล้จะจบแล้ว", next: "arzt_stress" },
+      { de: "Eigentlich nicht, aber ich sitze jeden Tag mindestens zehn Stunden vor dem Computer.",
+        th: "ไม่ค่อยนะ แต่ฉันนั่งหน้าคอมพิวเตอร์อย่างน้อยวันละสิบชั่วโมง", next: "arzt_computer" },
+    ],
+  },
+  arzt_stress: {
+    speaker: "aerztin",
+    de: "Dann sollten Sie sich ein paar Tage ausruhen. Soll ich Sie für den Rest der Woche krankschreiben?",
+    th: "งั้นควรพักสักสองสามวันนะคะ ให้หมอออกใบรับรองแพทย์ให้หยุดงานถึงสิ้นสัปดาห์ไหมคะ?",
+    options: [
+      { de: "Ja, bitte. Ich glaube, eine Pause würde mir wirklich guttun.",
+        th: "ได้ครับ/ค่ะ ฉันคิดว่าการได้พักจะดีกับฉันจริง ๆ", next: "end_erholung" },
+      { de: "Lieber nicht, ich nehme einfach eine Tablette und arbeite weiter.",
+        th: "ไม่ดีกว่า ฉันจะกินยาแล้วทำงานต่อ", next: "end_tablette" },
+    ],
+  },
+  arzt_computer: {
+    speaker: "aerztin",
+    de: "Das erklärt einiges. Vielleicht liegt es an Ihren Augen. Tragen Sie normalerweise eine Brille?",
+    th: "นั่นอธิบายได้หลายอย่าง อาจเป็นเพราะสายตา ปกติใส่แว่นไหมคะ?",
+    options: [
+      { de: "Nein, ich habe bisher noch nie eine Brille gebraucht.",
+        th: "ไม่เคยเลย จนถึงตอนนี้ไม่เคยต้องใช้แว่น", next: "end_augen" },
+      { de: "Ja, aber ich trage sie fast nie, weil sie mich bei der Arbeit stört.",
+        th: "ใส่ แต่แทบไม่เคยใส่เลย เพราะมันเกะกะเวลาทำงาน", next: "end_brille" },
+    ],
+  },
+  arzt_fuss: {
+    speaker: "aerztin",
+    de: "Oh, das sieht nicht gut aus. Können Sie den Fuß noch bewegen, oder tut es zu sehr weh?",
+    th: "โอ้ ดูไม่ค่อยดีเลย ยังขยับเท้าได้ไหม หรือเจ็บเกินไป?",
+    options: [
+      { de: "Ich kann ihn ein bisschen bewegen, aber das Auftreten tut sehr weh.",
+        th: "ขยับได้นิดหน่อย แต่เวลาลงน้ำหนักเจ็บมาก", next: "arzt_roentgen" },
+      { de: "Bewegen geht schon, und es ist heute viel besser als gestern.",
+        th: "ขยับได้ และวันนี้ดีขึ้นกว่าเมื่อวานเยอะแล้ว", next: "arzt_salbe" },
+    ],
+  },
+  arzt_roentgen: {
+    speaker: "aerztin",
+    de: "Sicherheitshalber möchte ich ein Röntgenbild machen lassen. Könnten Sie heute Nachmittag noch einmal vorbeikommen?",
+    th: "เพื่อความแน่ใจ หมออยากให้ไปเอกซเรย์ บ่ายนี้กลับมาอีกครั้งได้ไหมคะ?",
+    options: [
+      { de: "Natürlich, ich nehme mir den Nachmittag frei.",
+        th: "ได้เลย ฉันจะลางานช่วงบ่าย", next: "end_roentgen" },
+      { de: "Heute passt es leider nicht. Könnten wir einen Termin für morgen vereinbaren?",
+        th: "วันนี้ไม่สะดวกเลย นัดเป็นพรุ่งนี้ได้ไหม?", next: "end_morgen" },
+    ],
+  },
+  arzt_salbe: {
+    speaker: "aerztin",
+    de: "Dann ist es wahrscheinlich nur eine Verstauchung. Ich verschreibe Ihnen eine Salbe. Haben Sie noch Fragen?",
+    th: "งั้นน่าจะแค่ข้อเท้าแพลง หมอจะสั่งยาทาให้ มีคำถามอะไรอีกไหมคะ?",
+    options: [
+      { de: "Wie lange sollte ich warten, bevor ich wieder Sport mache?",
+        th: "ควรรอนานแค่ไหนก่อนจะกลับไปออกกำลังกาย?", next: "end_geduld" },
+      { de: "Nein, das war alles. Vielen Dank für Ihre Hilfe, Frau Doktor.",
+        th: "ไม่มีแล้ว ขอบคุณมากที่ช่วยนะครับ/คะ คุณหมอ", next: "end_salbe" },
+    ],
+  },
+  end_erholung: { scene: "home", ending: { id: "erholung", emoji: "🛌", title: "พักผ่อนเต็มที่",
+    text: "คุณได้ใบรับรองแพทย์ (Krankschreibung) พักผ่อนสามวัน อาการปวดหัวหายไป และกลับไปทำงานด้วยพลังเต็มเปี่ยม" } },
+  end_tablette: { scene: "buero", ending: { id: "tablette", emoji: "💊", title: "ฝืนทำงานต่อ",
+    text: "ยาช่วยได้แค่ชั่วคราว อีกสัปดาห์คุณก็ต้องกลับไปหาหมออีก ครั้งหน้าลองพักบ้างนะ ในเยอรมนีการลาป่วยเป็นเรื่องปกติ" } },
+  end_augen: { scene: "praxis", ending: { id: "augen", emoji: "👓", title: "แว่นอันแรก",
+    text: "หมอส่งตัวไปหาจักษุแพทย์ (Augenarzt) ปรากฏว่าคุณสายตาสั้นนิดหน่อย พอได้แว่นใหม่ อาการปวดหัวก็หายไปเลย" } },
+  end_brille: { scene: "buero", ending: { id: "brille", emoji: "🤓", title: "ใส่แว่นซะที",
+    text: "หมอแนะนำให้ใส่แว่นทุกครั้งที่ทำงานและพักสายตาทุกชั่วโมง ทำตามไม่กี่วัน อาการปวดหัวก็ดีขึ้นมาก" } },
+  end_roentgen: { scene: "praxis", ending: { id: "roentgen", emoji: "🩻", title: "ผลเอกซเรย์ปลอดภัย",
+    text: "ผลเอกซเรย์ออกมาว่ากระดูกไม่หัก แค่เอ็นอักเสบ คุณได้ผ้าพันและไม้ค้ำ อีกสองสัปดาห์ก็เดินได้ปกติ" } },
+  end_morgen: { scene: "home", ending: { id: "morgen", emoji: "📅", title: "นัดพรุ่งนี้",
+    text: "คืนนั้นเท้าบวมขึ้นอีก แต่พรุ่งนี้หมอก็ดูแลให้เรียบร้อย ครั้งหน้าถ้าเจ็บมาก รีบตรวจเลยดีกว่านะ" } },
+  end_geduld: { scene: "museum", ending: { id: "geduld", emoji: "🏃", title: "นักวิ่งผู้อดทน",
+    text: "หมอบอกให้รอสองสัปดาห์ คุณทำตามอย่างเคร่งครัด และกลับมาวิ่งในสวนเทียร์การ์เทินได้อย่างปลอดภัย" } },
+  end_salbe: { scene: "home", ending: { id: "salbe", emoji: "🧴", title: "ยาทาวิเศษ",
+    text: "คุณไปรับยาที่ร้านขายยา (Apotheke) ทายาทุกวัน ไม่กี่วันเท้าก็หายบวม แต่รีบกลับไปวิ่งเร็วไปหน่อยนะ" } },
+});
+
+// =====================================================================
+//  สถานการณ์ที่ 3: ดูห้องเช่า (Wohnungsbesichtigung)
+// =====================================================================
+Object.assign(STORY, {
+  wg_start: {
+    scene: "wohnung", speaker: "vermieterin",
+    de: "Guten Tag! Sie sind bestimmt wegen der Wohnungsbesichtigung hier. Kommen Sie doch herein!",
+    th: "สวัสดีค่ะ! คุณคงมาดูห้องใช่ไหม เชิญเข้ามาเลยค่ะ!",
+    options: [
+      { de: "Guten Tag, Frau Schmidt! Vielen Dank, dass ich die Wohnung heute schon anschauen darf.",
+        th: "สวัสดีครับ/ค่ะ คุณชมิดท์! ขอบคุณที่ให้มาดูห้องได้ตั้งแต่วันนี้", next: "wg_tour" },
+      { de: "Guten Tag! Entschuldigen Sie bitte die Verspätung, die U-Bahn hatte eine Störung.",
+        th: "สวัสดีครับ/ค่ะ! ขอโทษที่มาสาย รถไฟใต้ดินขัดข้อง", next: "wg_spaet" },
+    ],
+  },
+  wg_spaet: {
+    speaker: "vermieterin",
+    de: "Kein Problem, das passiert in Berlin leider öfter. Haben Sie das Haus denn gleich gefunden?",
+    th: "ไม่เป็นไรค่ะ ที่เบอร์ลินเกิดขึ้นบ่อย แล้วหาตึกเจอเลยไหมคะ?",
+    options: [
+      { de: "Ja, dank Ihrer genauen Beschreibung habe ich es sofort gefunden.",
+        th: "เจอเลย เพราะคุณบอกทางละเอียดมาก", next: "wg_tour" },
+      { de: "Nicht ganz, ich bin zuerst zum falschen Eingang gegangen.",
+        th: "ไม่เชิง ตอนแรกฉันไปผิดทางเข้า", next: "wg_tour" },
+    ],
+  },
+  wg_tour: {
+    speaker: "vermieterin",
+    de: "Das hier ist das Wohnzimmer. Es ist sehr hell und ruhig, weil die Fenster zum Hof gehen. Was ist Ihnen bei einer Wohnung besonders wichtig?",
+    th: "นี่คือห้องนั่งเล่น สว่างและเงียบมาก เพราะหน้าต่างหันเข้าสวนด้านใน คุณให้ความสำคัญกับอะไรเป็นพิเศษเวลาเลือกห้อง?",
+    options: [
+      { de: "Mir ist wichtig, dass die Wohnung ruhig ist, denn ich arbeite oft von zu Hause.",
+        th: "สำหรับฉัน ห้องต้องเงียบ เพราะฉันทำงานที่บ้านบ่อย", next: "wg_fragen" },
+      { de: "Für mich ist vor allem die Miete wichtig, weil ich noch nicht so viel verdiene.",
+        th: "สำหรับฉัน ค่าเช่าสำคัญที่สุด เพราะยังมีรายได้ไม่มาก", next: "wg_miete" },
+    ],
+  },
+  wg_miete: {
+    speaker: "vermieterin",
+    de: "Die Kaltmiete beträgt siebenhundertfünfzig Euro, dazu kommen etwa hundertfünfzig Euro Nebenkosten. Passt das in Ihr Budget?",
+    th: "ค่าเช่าไม่รวมค่าน้ำไฟ 750 ยูโร บวกค่าใช้จ่ายส่วนกลางอีกประมาณ 150 ยูโร อยู่ในงบไหมคะ?",
+    options: [
+      { de: "Das ist etwas mehr, als ich geplant hatte, aber ich könnte es schaffen.",
+        th: "แพงกว่าที่วางแผนไว้นิดหน่อย แต่ก็น่าจะไหว", next: "wg_unterlagen" },
+      { de: "Ehrlich gesagt ist mir das zu teuer. Könnten Sie mit dem Preis etwas runtergehen?",
+        th: "พูดตรง ๆ แพงไปสำหรับฉัน ลดราคาลงได้อีกหน่อยไหม?", next: "wg_verhandeln" },
+    ],
+  },
+  wg_verhandeln: {
+    speaker: "vermieterin",
+    de: "Leider nicht. Für diese Lage ist der Preis wirklich fair, und es gibt schon viele Interessenten.",
+    th: "ไม่ได้ค่ะ สำหรับทำเลนี้ราคานี้ยุติธรรมแล้ว และมีคนสนใจเยอะด้วย",
+    options: [
+      { de: "Verstehe. Dann suche ich lieber weiter, aber vielen Dank für Ihre Zeit.",
+        th: "เข้าใจครับ/ค่ะ งั้นฉันขอหาที่อื่นต่อ แต่ขอบคุณที่สละเวลานะ", next: "end_weitersuchen" },
+      { de: "Na gut, ich nehme sie trotzdem, weil die Lage einfach perfekt ist.",
+        th: "ก็ได้ ฉันเอาห้องนี้ เพราะทำเลดีมากจริง ๆ", next: "wg_unterlagen" },
+    ],
+  },
+  wg_fragen: {
+    speaker: "vermieterin",
+    de: "Da sind Sie hier genau richtig. Haben Sie sonst noch Fragen zur Wohnung?",
+    th: "งั้นที่นี่เหมาะกับคุณเลยค่ะ มีคำถามอื่นเกี่ยวกับห้องอีกไหมคะ?",
+    options: [
+      { de: "Darf man hier eigentlich Haustiere halten? Ich habe nämlich eine Katze.",
+        th: "ที่นี่เลี้ยงสัตว์ได้ไหม? พอดีฉันมีแมวหนึ่งตัว", next: "wg_katze" },
+      { de: "Ab wann wäre die Wohnung frei, und wie hoch ist die Kaution?",
+        th: "ห้องว่างตั้งแต่เมื่อไหร่ และค่ามัดจำเท่าไหร่?", next: "wg_unterlagen" },
+    ],
+  },
+  wg_katze: {
+    speaker: "vermieterin",
+    de: "Eine Katze? Eigentlich sind Haustiere hier nicht erlaubt. Aber ich muss zugeben, ich liebe Katzen.",
+    th: "แมวเหรอ? จริง ๆ ที่นี่ไม่อนุญาตให้เลี้ยงสัตว์ แต่ต้องยอมรับว่าฉันรักแมวมาก",
+    options: [
+      { de: "Sie ist sehr ruhig, und ich verspreche Ihnen, dass es keine Probleme geben wird.",
+        th: "แมวฉันเงียบมาก และฉันสัญญาว่าจะไม่มีปัญหาแน่นอน", next: "end_katze" },
+      { de: "Schade, dann müsste ich mir leider eine andere Wohnung suchen.",
+        th: "น่าเสียดาย งั้นฉันคงต้องหาห้องอื่น", next: "end_weitersuchen" },
+    ],
+  },
+  wg_unterlagen: {
+    speaker: "vermieterin",
+    de: "Wenn Sie die Wohnung möchten, brauche ich Ihre Gehaltsnachweise und eine Schufa-Auskunft.",
+    th: "ถ้าอยากได้ห้องนี้ ฉันต้องการเอกสารรับรองเงินเดือนและรายงานเครดิต (Schufa) ของคุณ",
+    options: [
+      { de: "Kein Problem, ich habe alle Unterlagen schon dabei.",
+        th: "ไม่มีปัญหา ฉันเตรียมเอกสารมาครบแล้ว", next: "end_vertrag" },
+      { de: "Die Unterlagen kann ich Ihnen bis morgen per E-Mail schicken.",
+        th: "ฉันจะส่งเอกสารให้ทางอีเมลภายในพรุ่งนี้", next: "end_warteliste" },
+    ],
+  },
+  end_vertrag: { scene: "home", ending: { id: "vertrag", emoji: "🔑", title: "ได้กุญแจห้องใหม่!",
+    text: "เพราะเตรียมเอกสารมาพร้อม คุณชมิดท์จึงเซ็นสัญญากับคุณทันที ในเบอร์ลินที่หาห้องยาก นี่คือชัยชนะครั้งใหญ่!" } },
+  end_warteliste: { scene: "wohnung", ending: { id: "warteliste", emoji: "⏳", title: "ช้าไปนิดเดียว",
+    text: "คืนนั้นมีคนอื่นส่งเอกสารครบก่อน ห้องเลยไปเป็นของเขา บทเรียน: ไปดูห้องที่เยอรมนีต้องพกเอกสารไปด้วยเสมอ" } },
+  end_katze: { scene: "home", ending: { id: "katze", emoji: "🐈", title: "บ้านใหม่ของเจ้าเหมียว",
+    text: "คุณชมิดท์ยอมให้เลี้ยงแมวเป็นกรณีพิเศษ และแวะมาเยี่ยมเจ้าเหมียวทุกสัปดาห์พร้อมขนมแมว" } },
+  end_weitersuchen: { scene: "street", ending: { id: "weitersuchen", emoji: "🔍", title: "หาห้องต่อไป",
+    text: "การหาห้องในเบอร์ลินไม่ง่าย แต่คุณได้ฝึกพูดเรื่องค่าเช่า ค่ามัดจำ และเอกสารครบแล้ว ห้องหน้าต้องได้แน่!" } },
+});
+
+// =====================================================================
+//  สถานการณ์ที่ 4: สัมภาษณ์งาน (Vorstellungsgespräch)
+// =====================================================================
+Object.assign(STORY, {
+  job_start: {
+    scene: "buero", speaker: "chef",
+    de: "Guten Morgen und herzlich willkommen bei TechNova! Erzählen Sie mir doch bitte ein bisschen über sich.",
+    th: "สวัสดีตอนเช้า ยินดีต้อนรับสู่ TechNova ครับ! ช่วยเล่าเกี่ยวกับตัวเองสักหน่อยครับ",
+    options: [
+      { de: "Gern. Ich komme aus Thailand und habe dort fünf Jahre in der IT-Branche gearbeitet.",
+        th: "ยินดีครับ/ค่ะ ฉันมาจากประเทศไทย และทำงานในสายไอทีที่นั่นมาห้าปี", next: "job_warum" },
+      { de: "Ich habe in Bangkok Marketing studiert und danach bei einer internationalen Agentur gearbeitet.",
+        th: "ฉันเรียนการตลาดที่กรุงเทพฯ แล้วทำงานที่เอเจนซีต่างชาติ", next: "job_warum" },
+    ],
+  },
+  job_warum: {
+    speaker: "chef",
+    de: "Sehr interessant! Und warum möchten Sie ausgerechnet bei uns arbeiten?",
+    th: "น่าสนใจมาก! แล้วทำไมถึงอยากทำงานกับเราโดยเฉพาะครับ?",
+    options: [
+      { de: "Weil Ihre Firma für innovative Projekte bekannt ist und ich mich weiterentwickeln möchte.",
+        th: "เพราะบริษัทของคุณขึ้นชื่อเรื่องโปรเจกต์ที่สร้างสรรค์ และฉันอยากพัฒนาตัวเอง", next: "job_schwaeche" },
+      { de: "Ehrlich gesagt suche ich vor allem eine Stelle, bei der ich gut verdiene.",
+        th: "พูดตรง ๆ ฉันมองหางานที่ได้เงินเดือนดีเป็นหลัก", next: "job_ehrlich" },
+    ],
+  },
+  job_ehrlich: {
+    speaker: "chef",
+    de: "Das ist zumindest ehrlich. Aber was könnten Sie unserem Team außer Ihrer Erfahrung bieten?",
+    th: "อย่างน้อยก็ซื่อตรงดีครับ แต่นอกจากประสบการณ์แล้ว คุณจะให้อะไรกับทีมเราได้บ้าง?",
+    options: [
+      { de: "Ich spreche drei Sprachen und kann gut mit Kunden aus Asien kommunizieren.",
+        th: "ฉันพูดได้สามภาษา และสื่อสารกับลูกค้าจากเอเชียได้ดี", next: "job_gehalt" },
+      { de: "Darüber habe ich mir, ehrlich gesagt, noch keine Gedanken gemacht.",
+        th: "พูดตรง ๆ ฉันยังไม่เคยคิดเรื่องนี้เลย", next: "end_absage" },
+    ],
+  },
+  job_schwaeche: {
+    speaker: "chef",
+    de: "Das hört man gern. Was würden Sie denn als Ihre größte Schwäche bezeichnen?",
+    th: "ดีใจที่ได้ยินครับ แล้วคุณคิดว่าจุดอ่อนที่ใหญ่ที่สุดของคุณคืออะไร?",
+    options: [
+      { de: "Manchmal bin ich zu perfektionistisch, aber ich lerne gerade, Prioritäten zu setzen.",
+        th: "บางครั้งฉันเพอร์เฟกชันนิสต์เกินไป แต่กำลังฝึกจัดลำดับความสำคัญอยู่", next: "job_gehalt" },
+      { de: "Mein Deutsch ist noch nicht perfekt, deshalb besuche ich abends einen Kurs.",
+        th: "ภาษาเยอรมันของฉันยังไม่สมบูรณ์ ฉันจึงเรียนคอร์สตอนเย็นอยู่", next: "job_gehalt" },
+    ],
+  },
+  job_gehalt: {
+    speaker: "chef",
+    de: "Gut, dann zum Schluss noch eine wichtige Frage: Welche Gehaltsvorstellung haben Sie?",
+    th: "ดีครับ คำถามสุดท้ายที่สำคัญ: คุณคาดหวังเงินเดือนเท่าไหร่?",
+    options: [
+      { de: "Ich stelle mir ein Gehalt vor, das meiner Erfahrung und dem Markt in Berlin entspricht.",
+        th: "ฉันคาดหวังเงินเดือนที่เหมาะกับประสบการณ์และตลาดงานในเบอร์ลิน", next: "end_zusage" },
+      { de: "Da bin ich flexibel, denn eine gute Arbeitsatmosphäre ist mir wichtiger.",
+        th: "ฉันยืดหยุ่นได้ เพราะบรรยากาศการทำงานที่ดีสำคัญกว่าสำหรับฉัน", next: "end_probetag" },
+    ],
+  },
+  end_zusage: { scene: "buero", ending: { id: "zusage", emoji: "🎉", title: "ได้งานแล้ว!",
+    text: "สามวันต่อมาคุณได้รับอีเมล \"Herzlichen Glückwunsch!\" พร้อมข้อเสนอเงินเดือนที่ดี ยินดีด้วยกับงานแรกในเยอรมนี!" } },
+  end_probetag: { scene: "buero", ending: { id: "probetag", emoji: "🤝", title: "เชิญมาทดลองงาน",
+    text: "คุณได้รับเชิญให้มาทดลองงานหนึ่งวัน (Probetag) ทีมชอบคุณมาก แต่อย่าลืมต่อรองเงินเดือนตอนเซ็นสัญญานะ" } },
+  end_absage: { scene: "street", ending: { id: "absage", emoji: "📩", title: "อีเมลปฏิเสธ",
+    text: "\"Leider müssen wir Ihnen mitteilen...\" ครั้งนี้ไม่ผ่าน การสัมภาษณ์ในเยอรมนีต้องเตรียมตอบว่าเราให้อะไรกับบริษัทได้บ้าง ลองใหม่นะ!" } },
+});
+
+// =====================================================================
+//  รายการสถานการณ์ (หน้าเลือกเรื่อง)
+// =====================================================================
+const SCENARIOS = [
+  { id: "cafe", emoji: "☕", title: "Neu in Berlin", th: "คาเฟ่ & เพื่อนใหม่", start: "start",
+    endings: ["tandem", "museum", "kreuzberg", "online", "spaeter", "allein", "wohnung", "solo", "strafe"] },
+  { id: "arzt", emoji: "🩺", title: "Beim Arzt", th: "ไปหาหมอ", start: "arzt_start",
+    endings: ["erholung", "tablette", "augen", "brille", "roentgen", "morgen", "geduld", "salbe"] },
+  { id: "wohnung", emoji: "🏠", title: "Wohnungsbesichtigung", th: "ไปดูห้องเช่า", start: "wg_start",
+    endings: ["vertrag", "katze", "warteliste", "weitersuchen"] },
+  { id: "job", emoji: "💼", title: "Vorstellungsgespräch", th: "สัมภาษณ์งาน", start: "job_start",
+    endings: ["zusage", "probetag", "absage"] },
+];

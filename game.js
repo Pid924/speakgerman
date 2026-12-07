@@ -1,8 +1,7 @@
 (() => {
   "use strict";
 
-  const PASS_SCORE = 0.68;          // ต้องอ่านตรงกับตัวเลือกอย่างน้อย 68%
-  const MARGIN = 0.12;              // และต้องใกล้ตัวเลือกนั้นมากกว่าอีกตัวชัดเจน
+  const MARGIN = 0.12;              // ต้องใกล้ตัวเลือกที่พูดมากกว่าอีกตัวชัดเจน
   const SHOW_TYPE_AFTER_FAILS = 3;  // พูดไม่ผ่านกี่ครั้งถึงให้พิมพ์แทนได้
   const ENDINGS_KEY = "neu_in_berlin_endings";
 
@@ -106,8 +105,10 @@
     const wordScore = recall * (0.75 + 0.25 * precision);
     const tj = tokens.flat().join(""), hj = hw.join("");
     const charScore = Math.max(0, 1 - lev(tj, hj) / Math.max(tj.length, hj.length, 1));
-    return { score: Math.max(wordScore, charScore), marks };
+    return { score: Math.max(wordScore, charScore), marks, missing: total - hit, total };
   }
+  // จำนวนคำที่ยอมให้ระบบฟังพลาดได้ (ประโยคยาว 10 คำขึ้นไป พลาดได้ 1 คำ)
+  const allowedMiss = (total) => Math.floor(total / 10);
   // หาว่าผู้เล่นพูดตัวเลือกไหน
   function matchOption(candidates, options) {
     const results = options.map((o) => {
@@ -226,14 +227,15 @@
     const top = m.results[m.best], second = m.results[m.second];
     const heard = top.heard;
 
-    if (top.score >= PASS_SCORE && top.score - second.score >= MARGIN) {
+    const complete = top.missing <= allowedMiss(top.total);
+    if (complete && top.score - second.score >= MARGIN) {
       state.busy = true;
       $("btn-mic").disabled = true;
       const opt = node.options[m.best];
       state.stats.lines++;
       state.stats.scoreSum += Math.min(1, top.score);
       renderOptions(node.options, { ...m, chosen: m.best });
-      setFeedback(`✅ เยี่ยม! ความแม่นยำ ${Math.round(Math.min(1, top.score) * 100)}%`, "ok");
+      setFeedback(`✅ เยี่ยม! อ่านครบ (${top.total - top.missing}/${top.total} คำ)`, "ok");
       $("dialog").classList.add("me");
       $("nametag").textContent = "Du · คุณ";
       $("dlg-de").textContent = opt.de;
@@ -244,10 +246,12 @@
     } else {
       state.fails++;
       renderOptions(node.options, { ...m, chosen: null });
-      if (top.score >= PASS_SCORE) {
-        setFeedback(`🤔 ได้ยินว่า “${heard}” ฟังดูคล้ายทั้งสองแบบ ลองอ่านให้ครบประโยคอีกครั้ง`, "bad");
+      if (complete) {
+        setFeedback(`🤔 ฟังดูคล้ายทั้งสองแบบ อ่านแค่แบบเดียวให้ครบประโยคนะ`, "bad");
+      } else if (top.score < 0.3) {
+        setFeedback(`❌ ได้ยินว่า “${heard}” ยังไม่ตรงกับคำตอบไหนเลย ลองใหม่อีกครั้ง`, "bad");
       } else {
-        setFeedback(`❌ ได้ยินว่า “${heard}” ยังไม่ตรงกับตัวเลือก (คำสีแดงคือคำที่ยังไม่ชัด)`, "bad");
+        setFeedback(`❌ ยังอ่านไม่ครบ ขาดอีก ${top.missing} คำ (คำสีแดง) ต้องอ่านให้ครบถึงจะไปต่อได้`, "bad");
       }
       afterFail();
     }
@@ -257,64 +261,93 @@
   }
 
   // ======================= ไมโครโฟน =======================
+  // กด 🎤 ครั้งแรก = เริ่มฟัง ฟังต่อเนื่องไปเรื่อย ๆ จนกว่าผู้เล่นจะกด ⏹ เอง
+  // (ถ้าเบราว์เซอร์หยุดฟังเองเพราะเงียบนาน ระบบจะเริ่มฟังใหม่ให้อัตโนมัติ)
   let rec = null;
-  function stopListening() {
-    if (rec) { try { rec.abort(); } catch (e) {} }
-    rec = null;
-    state.listening = false;
-    $("btn-mic").classList.remove("listening");
-    $("mic-hint").textContent = "กดแล้วพูด";
+  let mic = null; // { done: [], session: "", stopping: false, fatal: false }
+
+  function joinSegments(results) {
+    // Chrome บน Android บางรุ่นส่งข้อความสะสมซ้ำ จึงตัดส่วนที่ซ้ำออก
+    const segs = [];
+    for (let i = 0; i < results.length; i++) {
+      const t = results[i][0].transcript.trim();
+      if (!t) continue;
+      const prev = segs[segs.length - 1];
+      if (prev && t.toLowerCase().startsWith(prev.toLowerCase())) segs[segs.length - 1] = t;
+      else segs.push(t);
+    }
+    return segs.join(" ");
   }
+  function micText() {
+    return mic ? mic.done.concat(mic.session ? [mic.session] : []).join(" ").trim() : "";
+  }
+  function setMicUI(on) {
+    state.listening = on;
+    $("btn-mic").classList.toggle("listening", on);
+    $("btn-mic").querySelector(".mic-icon").textContent = on ? "⏹" : "🎤";
+    $("mic-hint").textContent = on ? "กำลังฟัง... อ่านจบแล้วกด ⏹ เพื่อส่ง" : "กด 🎤 แล้วเริ่มพูด";
+  }
+  function showLive() {
+    const t = micText();
+    setFeedback(t ? "🎧 " + t : "🎧 กำลังฟัง... อ่านคำตอบที่เลือกได้เลย", "");
+  }
+
+  function openRecognizer() {
+    rec = new SR();
+    rec.lang = "de-DE";
+    rec.interimResults = true;
+    rec.continuous = true;
+    rec.maxAlternatives = 1;
+    rec.onresult = (e) => { if (mic) { mic.session = joinSegments(e.results); showLive(); } };
+    rec.onerror = (e) => {
+      if (!mic) return;
+      if (e.error === "not-allowed" || e.error === "service-not-allowed") {
+        mic.fatal = "⚠️ ยังไม่ได้อนุญาตให้ใช้ไมค์ กรุณากดอนุญาตในเบราว์เซอร์ หรือพิมพ์แทนได้";
+        $("type-box").classList.remove("hidden");
+      } else if (e.error === "network") {
+        mic.fatal = "⚠️ ระบบฟังเสียงต้องใช้อินเทอร์เน็ต ลองใหม่อีกครั้ง";
+      } else if (e.error === "audio-capture") {
+        mic.fatal = "⚠️ ไม่พบไมโครโฟน";
+      }
+      // no-speech / aborted: ไม่ต้องทำอะไร ให้ onend เริ่มฟังใหม่
+    };
+    rec.onend = () => {
+      if (!mic) return;
+      if (mic.session) { mic.done.push(mic.session); mic.session = ""; }
+      if (mic.fatal) { const msg = mic.fatal; endMic(); setFeedback(msg, "bad"); return; }
+      if (mic.stopping) { const text = micText(); endMic(); evaluate(text ? [text] : []); return; }
+      // ผู้เล่นยังไม่กดหยุด: ฟังต่อ
+      mic.restarts++;
+      if (mic.restarts > 200) { const text = micText(); endMic(); evaluate(text ? [text] : []); return; }
+      setTimeout(() => { if (mic && !mic.stopping) { try { openRecognizer(); rec.start(); } catch (err) {} } }, 150);
+    };
+  }
+
+  function endMic() {
+    mic = null;
+    if (rec) { rec.onend = rec.onresult = rec.onerror = null; try { rec.abort(); } catch (e) {} }
+    rec = null;
+    setMicUI(false);
+  }
+  const stopListening = endMic;
 
   function startListening() {
     if (state.busy) return;
     if (!SR) { $("type-box").classList.remove("hidden"); $("type-input").focus(); return; }
-    if (state.listening) { if (rec) rec.stop(); return; }
+    if (mic) {
+      // กดครั้งที่สอง = หยุดแล้วส่งคำตอบ
+      mic.stopping = true;
+      $("mic-hint").textContent = "กำลังตรวจ...";
+      try { rec.stop(); } catch (e) { const t = micText(); endMic(); evaluate(t ? [t] : []); }
+      return;
+    }
     stopSpeaking();
-
-    rec = new SR();
-    rec.lang = "de-DE";
-    rec.interimResults = true;
-    rec.maxAlternatives = 5;
-    rec.continuous = false;
-
-    let finals = [];
-    let interim = "";
-    let fatal = false;
-    state.listening = true;
-    $("btn-mic").classList.add("listening");
-    $("mic-hint").textContent = "กำลังฟัง... (กดอีกครั้งเพื่อหยุด)";
-    setFeedback("🎧 พูดคำตอบที่เลือกได้เลย", "");
-
-    rec.onresult = (e) => {
-      interim = "";
-      for (let i = e.resultIndex; i < e.results.length; i++) {
-        const r = e.results[i];
-        if (r.isFinal) finals = finals.concat(Array.from(r).map((a) => a.transcript.trim()));
-        else interim += r[0].transcript;
-      }
-      if (interim) setFeedback("🎧 " + interim, "");
-    };
-    rec.onerror = (e) => {
-      if (e.error === "not-allowed" || e.error === "service-not-allowed") {
-        fatal = true;
-        setFeedback("⚠️ ยังไม่ได้อนุญาตให้ใช้ไมค์ กรุณากดอนุญาตในเบราว์เซอร์ หรือพิมพ์แทนได้", "bad");
-        $("type-box").classList.remove("hidden");
-      } else if (e.error === "network") {
-        fatal = true;
-        setFeedback("⚠️ ระบบฟังเสียงต้องใช้อินเทอร์เน็ต ลองใหม่อีกครั้ง", "bad");
-      } else if (e.error !== "no-speech" && e.error !== "aborted") {
-        fatal = true;
-        setFeedback("⚠️ ไมค์มีปัญหา (" + e.error + ") ลองใหม่อีกครั้ง", "bad");
-      }
-    };
-    rec.onend = () => {
-      const was = state.listening;
-      stopListening();
-      if (!was || fatal) return;
-      evaluate(finals.length ? finals : interim ? [interim] : []);
-    };
-    try { rec.start(); } catch (e) { stopListening(); }
+    renderOptions(state.node.options, null);
+    mic = { done: [], session: "", stopping: false, fatal: null, restarts: 0 };
+    setMicUI(true);
+    showLive();
+    openRecognizer();
+    try { rec.start(); } catch (e) { endMic(); }
   }
 
   // ======================= ฉากจบ =======================
@@ -326,14 +359,14 @@
     if (!l.includes(id)) l.push(id);
     try { localStorage.setItem(ENDINGS_KEY, JSON.stringify(l)); } catch (e) {}
   }
-  function renderCollected(el) {
-    const got = getEndings();
-    const icons = ALL_ENDINGS.map((id) => {
+  function renderCollected(el, scn) {
+    const got = getEndings().filter((id) => scn.endings.includes(id));
+    const icons = scn.endings.map((id) => {
       const n = Object.values(STORY).find((x) => x.ending && x.ending.id === id);
       const has = got.includes(id);
       return `<span class="${has ? "" : "locked"}" title="${has ? n.ending.title : "???"}">${n.ending.emoji}</span>`;
     }).join("");
-    el.innerHTML = got.length ? `ฉากจบที่ปลดล็อกแล้ว ${got.length}/${ALL_ENDINGS.length}<div class="icons">${icons}</div>` : "";
+    el.innerHTML = got.length ? `ฉากจบที่ปลดล็อกแล้ว ${got.length}/${scn.endings.length}<div class="icons">${icons}</div>` : "";
   }
 
   function showEnding(node) {
@@ -349,13 +382,28 @@
       const s = state.stats;
       const acc = s.lines ? Math.round((s.scoreSum / s.lines) * 100) : 0;
       $("end-stats").innerHTML = `<div><b>${s.lines}</b>ประโยคที่พูด</div><div><b>${acc}%</b>ความแม่นยำ</div><div><b>${s.tries}</b>ครั้งที่ลอง</div>`;
-      renderCollected($("end-collected"));
+      renderCollected($("end-collected"), state.scenario);
       showScreen("end-screen");
     }, 400);
   }
 
   // ======================= เริ่มเกม =======================
-  function startGame() {
+  function renderScenarios() {
+    const got = getEndings();
+    const box = $("scenario-list");
+    box.innerHTML = "";
+    SCENARIOS.forEach((s) => {
+      const n = s.endings.filter((id) => got.includes(id)).length;
+      const b = document.createElement("button");
+      b.className = "scn";
+      b.innerHTML = `<div class="e">${s.emoji}</div><div class="t">${s.title}</div><div class="s">${s.th}</div><div class="p">ฉากจบ ${n}/${s.endings.length}</div>`;
+      b.onclick = () => startGame(s);
+      box.appendChild(b);
+    });
+  }
+
+  function startGame(scn) {
+    state.scenario = scn;
     stopListening();
     state.scene = null;
     state.speaker = null;
@@ -364,12 +412,12 @@
     showScreen("game-screen");
     // iOS ต้องเริ่ม TTS จากการกดของผู้ใช้
     if (canSpeak) { const u = new SpeechSynthesisUtterance(""); speechSynthesis.speak(u); }
-    goTo("start");
+    goTo(scn.start);
   }
   function goHome() {
     stopListening();
     stopSpeaking();
-    renderCollected($("endings-collected"));
+    renderScenarios();
     showScreen("title-screen");
   }
   function submitTyped() {
@@ -377,7 +425,7 @@
     if (v) evaluate([v]);
   }
 
-  $("btn-start").onclick = startGame;
+  $("btn-retry").onclick = () => startGame(state.scenario);
   $("btn-again").onclick = goHome;
   $("btn-home").onclick = goHome;
   $("btn-mic").onclick = startListening;
@@ -393,7 +441,7 @@
   if (!SR) {
     $("support-note").textContent = "⚠️ เบราว์เซอร์นี้ฟังเสียงพูดไม่ได้ แนะนำ Chrome (Android) หรือ Safari (iPhone) ตอนนี้พิมพ์คำตอบแทนได้";
   }
-  renderCollected($("endings-collected"));
+  renderScenarios();
 
   window.__game = { scoreSpeech, matchOption, evaluate, goTo, state };
 })();

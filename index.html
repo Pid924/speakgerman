@@ -17,19 +17,19 @@
     <div class="title-char" id="title-char"></div>
     <div class="card title-card">
       <div class="logo">Neu in <span>Berlin</span></div>
-      <p class="subtitle">เกมฝึกพูดภาษาเยอรมัน ระดับ B1</p>
+      <p class="subtitle">เกมฝึกพูดภาษาเยอรมัน ระดับ B1 · 4 สถานการณ์</p>
       <ol class="howto">
-        <li>ตัวละครจะพูดภาษาเยอรมันกับคุณ</li>
-        <li>มีคำตอบให้ <b>2 แบบ</b> กดปุ่ม <b>🎤</b> แล้ว<b>อ่านแบบที่อยากตอบ</b>ออกเสียง</li>
-        <li>คำตอบที่เลือกจะพาไปสู่<b>ฉากจบที่ต่างกัน</b> (มี 9 ฉากจบ)</li>
+        <li>ตัวละครจะพูดภาษาเยอรมันกับคุณ แต่ละบทมีคำตอบให้ <b>2 แบบ</b></li>
+        <li>กด <b>🎤</b> แล้วอ่านแบบที่อยากตอบให้<b>ครบทุกคำ</b> อ่านจบแล้วกด <b>⏹</b> เพื่อส่ง</li>
+        <li>คำตอบที่เลือกจะพาไปสู่<b>ฉากจบที่ต่างกัน</b></li>
       </ol>
       <p id="support-note" class="note"></p>
       <div class="opts">
         <label class="toggle"><input type="checkbox" id="opt-showth" checked /> แสดงคำแปลไทย</label>
         <label class="toggle"><input type="checkbox" id="opt-slow" /> ตัวละครพูดช้าลง</label>
       </div>
-      <button id="btn-start" class="btn primary big">เริ่มเล่น ▶</button>
-      <div id="endings-collected" class="endings-collected"></div>
+      <div class="pick-label">เลือกสถานการณ์:</div>
+      <div id="scenario-list" class="scenario-list"></div>
     </div>
   </section>
 
@@ -53,14 +53,13 @@
       <div class="answer-label">💬 อ่านคำตอบที่เลือกออกเสียง</div>
       <div id="options" class="options"></div>
 
-      <div id="feedback" class="feedback"></div>
-
       <div class="mic-row">
+        <div id="feedback" class="feedback"></div>
         <button id="btn-mic" class="mic" aria-label="กดแล้วพูด">
           <span class="mic-icon">🎤</span>
           <span class="mic-ring"></span>
         </button>
-        <div id="mic-hint" class="mic-hint">กดแล้วพูด</div>
+        <div id="mic-hint" class="mic-hint">กด 🎤 แล้วเริ่มพูด</div>
       </div>
 
       <div id="type-box" class="type-box hidden">
@@ -81,7 +80,10 @@
       <p id="end-text"></p>
       <div id="end-stats" class="stats"></div>
       <div id="end-collected" class="endings-collected"></div>
-      <button id="btn-again" class="btn primary big">เล่นอีกครั้ง 🔁</button>
+      <div class="end-btns">
+        <button id="btn-retry" class="btn primary">เล่นเรื่องนี้อีกครั้ง 🔁</button>
+        <button id="btn-again" class="btn">เลือกสถานการณ์อื่น</button>
+      </div>
     </div>
   </section>
 

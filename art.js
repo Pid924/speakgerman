@@ -4,17 +4,65 @@
 
 const ART = (() => {
   // ---------------------------------------------------------------- ตัวละคร
-  function character(o) {
-    const skin = o.skin, skinShade = o.skinShade;
-    const hairBack = o.longHair
+  const TORSO = "M24 420 C24 334 60 306 120 302 C180 306 216 334 216 420Z";
+  function outfit(o) {
+    switch (o.outfit) {
+      case "uniform":
+        return `<path d="${TORSO}" fill="#1d2d5c"/>
+         <path d="M98 302 L120 360 L142 302Z" fill="#f1f3f5"/>
+         <path d="M114 312 L126 312 L130 372 L120 384 L110 372Z" fill="#c92a2a"/>
+         <path d="M98 302 L120 360 L84 330Z M142 302 L120 360 L156 330Z" fill="#16244a"/>
+         <rect x="152" y="350" width="30" height="20" rx="3" fill="#e9ecef"/>
+         <rect x="156" y="355" width="22" height="3" fill="#adb5bd"/><rect x="156" y="361" width="16" height="3" fill="#adb5bd"/>
+         <circle cx="120" cy="396" r="4" fill="#f2c94c"/>`;
+      case "coat":
+        return `<path d="${TORSO}" fill="#f8f9fa"/>
+         <path d="M96 302 L120 350 L144 302Z" fill="#4dabf7"/>
+         <path d="M96 302 L120 372 L120 420 L112 420 L82 336Z M144 302 L120 372 L120 420 L128 420 L158 336Z" fill="#e9ecef"/>
+         <path d="M92 306 C80 350 96 380 120 380 C144 380 160 350 148 306" stroke="#495057" stroke-width="5" fill="none"/>
+         <circle cx="120" cy="384" r="9" fill="#adb5bd" stroke="#495057" stroke-width="3"/>
+         <rect x="150" y="384" width="34" height="8" rx="3" fill="#4dabf7"/>
+         <rect x="154" y="376" width="4" height="22" rx="2" fill="#343a40"/>`;
+      case "cardigan":
+        return `<path d="${TORSO}" fill="#9c36b5"/>
+         <path d="M96 302 L120 380 L144 302Z" fill="#fff4e6"/>
+         <path d="M120 380 L120 420" stroke="#862e9c" stroke-width="4"/>
+         <circle cx="128" cy="392" r="3.5" fill="#f3d9fa"/><circle cx="128" cy="410" r="3.5" fill="#f3d9fa"/>
+         <g fill="#fff" stroke="#dee2e6">${[0, 1, 2, 3, 4, 5, 6].map((i) => { const t = i / 6; const x = 100 + 40 * t; const y = 308 + 26 * Math.sin(Math.PI * t); return `<circle cx="${x}" cy="${y}" r="4"/>`; }).join("")}</g>`;
+      case "suit":
+        return `<path d="${TORSO}" fill="#343a40"/>
+         <path d="M98 302 L120 372 L142 302Z" fill="#fff"/>
+         <path d="M114 312 L126 312 L130 376 L120 390 L110 376Z" fill="#0ca678"/>
+         <path d="M98 302 L120 380 L80 334Z M142 302 L120 380 L160 334Z" fill="#212529"/>
+         <path d="M150 350 L170 350 L166 360 L154 360Z" fill="#fff"/>`;
+      default: // apron
+        return `<path d="${TORSO}" fill="${o.shirt}"/>
+         <path d="M80 420 L86 340 Q120 352 154 340 L160 420Z" fill="#f8f1e7"/>
+         <path d="M86 340 L92 306 M154 340 L148 306" stroke="#f8f1e7" stroke-width="7" stroke-linecap="round"/>
+         <rect x="104" y="372" width="32" height="20" rx="4" fill="#e9dccb"/>
+         <text x="120" y="387" text-anchor="middle" font-size="12" font-family="sans-serif" font-weight="700" fill="#b5451b">☀</text>`;
+    }
+  }
+  function hair(o) {
+    const back = o.hairStyle === "long"
       ? `<path d="M56 190 C40 110 80 80 120 80 C160 80 200 110 184 190 C196 260 200 300 190 330 C160 312 80 312 50 330 C40 300 44 260 56 190Z" fill="${o.hairDark}"/>`
       : "";
-    const ponytail = o.longHair
-      ? `<path class="pony" d="M170 130 C220 150 222 240 196 300 C186 250 184 190 166 150Z" fill="${o.hairDark}"/>`
-      : "";
-    const bangs = o.longHair
-      ? `<path d="M60 180 C56 116 98 100 124 102 C166 104 188 140 182 182 C170 152 148 136 120 134 C100 150 80 166 60 180Z" fill="${o.hair}"/>`
-      : `<path d="M62 176 C58 120 92 104 120 104 C150 104 184 120 178 176 C170 150 150 140 120 140 C94 140 72 150 62 176Z" fill="${o.hair}"/>`;
+    const pony = o.hairStyle === "long"
+      ? `<path class="pony" d="M170 130 C220 150 222 240 196 300 C186 250 184 190 166 150Z" fill="${o.hairDark}"/>` : "";
+    const bun = o.hairStyle === "bun" ? `<circle class="bun" cx="120" cy="104" r="28" fill="${o.hairDark}"/>` : "";
+    let front;
+    if (o.hairStyle === "long")
+      front = `<path d="M60 180 C56 116 98 100 124 102 C166 104 188 140 182 182 C170 152 148 136 120 134 C100 150 80 166 60 180Z" fill="${o.hair}"/>`;
+    else if (o.hairStyle === "bun")
+      front = `<path d="M60 196 C52 132 90 116 120 116 C150 116 188 132 180 196 C176 160 156 140 120 142 C86 140 66 160 60 196Z" fill="${o.hair}"/>`;
+    else
+      front = `<path d="M62 176 C58 120 92 104 120 104 C150 104 184 120 178 176 C170 150 150 140 120 140 C94 140 72 150 62 176Z" fill="${o.hair}"/>`;
+    return { back, pony, bun, front };
+  }
+
+  function character(o) {
+    const skin = o.skin, skinShade = o.skinShade;
+    const h = hair(o);
     const cap = o.cap
       ? `<path d="M58 156 C58 104 90 90 120 90 C150 90 182 104 182 156Z" fill="#1d2d5c"/>
          <rect x="58" y="138" width="124" height="18" fill="#2a3f7a"/>
@@ -22,44 +70,35 @@ const ART = (() => {
          <circle cx="120" cy="124" r="9" fill="#f2c94c" stroke="#b8901f" stroke-width="2"/>`
       : "";
     const mustache = o.mustache
-      ? `<path d="M98 220 Q110 210 120 218 Q130 210 142 220 Q132 230 120 224 Q108 230 98 220Z" fill="${o.hair}"/>`
-      : "";
-    const torso = o.uniform
-      ? `<path d="M24 420 C24 334 60 306 120 302 C180 306 216 334 216 420Z" fill="#1d2d5c"/>
-         <path d="M98 302 L120 360 L142 302Z" fill="#f1f3f5"/>
-         <path d="M114 312 L126 312 L130 372 L120 384 L110 372Z" fill="#c92a2a"/>
-         <path d="M98 302 L120 360 L84 330Z M142 302 L120 360 L156 330Z" fill="#16244a"/>
-         <rect x="152" y="350" width="30" height="20" rx="3" fill="#e9ecef"/>
-         <rect x="156" y="355" width="22" height="3" fill="#adb5bd"/><rect x="156" y="361" width="16" height="3" fill="#adb5bd"/>
-         <circle cx="120" cy="396" r="4" fill="#f2c94c"/>`
-      : `<path d="M24 420 C24 334 60 306 120 302 C180 306 216 334 216 420Z" fill="${o.shirt}"/>
-         <path d="M80 420 L86 340 Q120 352 154 340 L160 420Z" fill="#f8f1e7"/>
-         <path d="M86 340 L92 306 M154 340 L148 306" stroke="#f8f1e7" stroke-width="7" stroke-linecap="round"/>
-         <rect x="104" y="372" width="32" height="20" rx="4" fill="#e9dccb"/>
-         <text x="120" y="387" text-anchor="middle" font-size="12" font-family="sans-serif" font-weight="700" fill="#b5451b">☀</text>`;
+      ? `<path d="M98 220 Q110 210 120 218 Q130 210 142 220 Q132 230 120 224 Q108 230 98 220Z" fill="${o.hair}"/>` : "";
+    const beard = o.beard
+      ? `<path d="M64 200 C66 250 92 262 120 262 C148 262 174 250 176 200 C170 230 150 246 120 246 C90 246 70 230 64 200Z" fill="${o.hair}" opacity=".9"/>
+         <path d="M100 222 Q120 212 140 222 Q120 230 100 222Z" fill="${o.hair}"/>` : "";
     return `
 <svg class="char ${o.id}" viewBox="0 0 240 420" preserveAspectRatio="xMidYMax meet" xmlns="http://www.w3.org/2000/svg">
   <g class="breathe">
-    ${hairBack}
-    ${torso}
+    ${h.back}
+    ${outfit(o)}
     <rect x="104" y="252" width="32" height="58" rx="12" fill="${skinShade}"/>
     <g class="head">
-      ${ponytail}
+      ${h.pony}${h.bun}
       <ellipse cx="62" cy="200" rx="10" ry="15" fill="${skinShade}"/>
       <ellipse cx="178" cy="200" rx="10" ry="15" fill="${skinShade}"/>
       ${o.earring ? `<circle cx="62" cy="218" r="4" fill="#f2c94c"/><circle cx="178" cy="218" r="4" fill="#f2c94c"/>` : ""}
       <ellipse cx="120" cy="192" rx="58" ry="66" fill="${skin}"/>
-      ${bangs}
+      ${beard}
+      ${h.front}
       ${cap}
-      <path d="M88 176 Q100 168 112 175" stroke="${o.hairDark}" stroke-width="4" fill="none" stroke-linecap="round"/>
-      <path d="M128 175 Q140 168 152 176" stroke="${o.hairDark}" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <path d="M88 176 Q100 168 112 175" stroke="${o.brow || o.hairDark}" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <path d="M128 175 Q140 168 152 176" stroke="${o.brow || o.hairDark}" stroke-width="4" fill="none" stroke-linecap="round"/>
       <g class="eyes">
         <ellipse cx="100" cy="194" rx="7" ry="9" fill="#2b2118"/>
         <ellipse cx="140" cy="194" rx="7" ry="9" fill="#2b2118"/>
         <circle cx="102" cy="190" r="2.5" fill="#fff"/>
         <circle cx="142" cy="190" r="2.5" fill="#fff"/>
       </g>
-      ${o.glasses ? `<g fill="none" stroke="#343a40" stroke-width="3"><circle cx="100" cy="194" r="15"/><circle cx="140" cy="194" r="15"/><path d="M115 194 L125 194"/></g>` : ""}
+      ${o.glasses ? `<g fill="none" stroke="${o.glasses}" stroke-width="3"><circle cx="100" cy="194" r="15"/><circle cx="140" cy="194" r="15"/><path d="M115 194 L125 194"/></g>` : ""}
+      ${o.wrinkles ? `<path d="M78 206 q4 4 8 2 M154 208 q4 2 8 -2" stroke="${skinShade}" stroke-width="2.5" fill="none"/>` : ""}
       <ellipse cx="86" cy="220" rx="10" ry="6" fill="#ff8787" opacity=".35"/>
       <ellipse cx="154" cy="220" rx="10" ry="6" fill="#ff8787" opacity=".35"/>
       <path d="M118 200 Q114 212 120 214" stroke="${skinShade}" stroke-width="3" fill="none" stroke-linecap="round"/>
@@ -77,14 +116,16 @@ const ART = (() => {
   }
 
   const CHAR_SVG = {
-    lena: character({
-      id: "lena", skin: "#f7d5b8", skinShade: "#e8b894", hair: "#d9480f", hairDark: "#a8370b",
-      longHair: true, shirt: "#2b8a3e", earring: true,
-    }),
-    kontrolleur: character({
-      id: "kontrolleur", skin: "#f1c9a5", skinShade: "#d9a77f", hair: "#6b5b4b", hairDark: "#4a3f35",
-      cap: true, mustache: true, uniform: true, glasses: true,
-    }),
+    lena: character({ id: "lena", skin: "#f7d5b8", skinShade: "#e8b894", hair: "#d9480f", hairDark: "#a8370b",
+      hairStyle: "long", outfit: "apron", shirt: "#2b8a3e", earring: true }),
+    kontrolleur: character({ id: "kontrolleur", skin: "#f1c9a5", skinShade: "#d9a77f", hair: "#6b5b4b", hairDark: "#4a3f35",
+      cap: true, mustache: true, outfit: "uniform", glasses: "#343a40" }),
+    aerztin: character({ id: "aerztin", skin: "#c68e64", skinShade: "#a8714a", hair: "#2b2118", hairDark: "#1a120c",
+      hairStyle: "bun", outfit: "coat", glasses: "#1971c2", earring: true }),
+    vermieterin: character({ id: "vermieterin", skin: "#f8dcc6", skinShade: "#e3b898", hair: "#ced4da", hairDark: "#adb5bd",
+      brow: "#868e96", hairStyle: "bun", outfit: "cardigan", glasses: "#862e9c", wrinkles: true }),
+    chef: character({ id: "chef", skin: "#e0b088", skinShade: "#c48f66", hair: "#212529", hairDark: "#111",
+      hairStyle: "short", outfit: "suit", beard: true }),
   };
 
   // ---------------------------------------------------------------- ฉาก
@@ -264,6 +305,129 @@ const ART = (() => {
         <g transform="translate(700 180)"><line x1="20" y1="40" x2="20" y2="260" stroke="#495057" stroke-width="6"/><path d="M-10 40 L50 40 L36 0 L4 0Z" fill="#ffd43b"/><ellipse class="pulse" cx="20" cy="60" rx="50" ry="30" fill="#fff3bf" opacity=".4"/></g>
       `),
       fg: "",
+    },
+
+    street: {
+      sky: "#a5d8ff",
+      bg: svg(`
+        <defs><linearGradient id="stSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4dabf7"/><stop offset="1" stop-color="#d0ebff"/></linearGradient></defs>
+        <rect width="800" height="600" fill="url(#stSky)"/>
+        ${clouds()}
+        <!-- ประตูบรันเดนบวร์ก -->
+        <g fill="#e6d3a3">
+          <rect x="190" y="200" width="420" height="40"/><rect x="180" y="236" width="440" height="14" fill="#d8c08a"/>
+          ${Array.from({ length: 6 }, (_, i) => `<rect x="${206 + i * 76}" y="250" width="26" height="200"/>`).join("")}
+          <rect x="170" y="446" width="460" height="16" fill="#d8c08a"/>
+          <rect x="350" y="170" width="100" height="32"/>
+        </g>
+        <g fill="#2b8a3e" class="pulse"><path d="M372 170 l10 -28 l16 6 l14 -10 l12 32Z"/><circle cx="400" cy="140" r="8"/></g>
+        <rect y="462" width="800" height="138" fill="#ced4da"/>
+        <g stroke="#adb5bd" stroke-width="4">${Array.from({ length: 10 }, (_, i) => `<line x1="${i * 90}" y1="462" x2="${i * 90 - 60}" y2="600"/>`).join("")}</g>
+        <g class="tree sway" transform="translate(40 300)"><rect x="34" y="80" width="14" height="90" fill="#8b5a3c"/><circle cx="41" cy="60" r="50" fill="#51cf66"/></g>
+        <g class="tree sway" transform="translate(660 300)"><rect x="34" y="80" width="14" height="90" fill="#8b5a3c"/><circle cx="41" cy="60" r="50" fill="#40c057"/></g>
+        <g class="flap"><path d="M120 120 q10 -10 20 0 q10 -10 20 0" stroke="#343a40" stroke-width="3" fill="none"/><path d="M500 90 q8 -8 16 0 q8 -8 16 0" stroke="#343a40" stroke-width="3" fill="none"/></g>
+      `),
+      fg: "",
+    },
+
+    praxis: {
+      sky: "#e6fcf5",
+      bg: svg(`
+        <rect width="800" height="600" fill="#e6fcf5"/>
+        <rect y="430" width="800" height="170" fill="#c3fae8"/>
+        <rect y="424" width="800" height="10" fill="#96f2d7"/>
+        <!-- หน้าต่างมู่ลี่ -->
+        <rect x="500" y="80" width="240" height="220" rx="6" fill="#a5d8ff"/>
+        <svg x="500" y="80" width="240" height="220" viewBox="0 0 240 220">${clouds()}</svg>
+        <g class="blinds">${Array.from({ length: 11 }, (_, i) => `<rect x="500" y="${82 + i * 20}" width="240" height="9" fill="#f8f9fa" opacity=".9"/>`).join("")}</g>
+        <rect x="500" y="80" width="240" height="220" rx="6" fill="none" stroke="#fff" stroke-width="10"/>
+        <!-- แผ่นวัดสายตา -->
+        <rect x="80" y="90" width="130" height="180" rx="6" fill="#fff" stroke="#ced4da" stroke-width="3"/>
+        <g font-family="sans-serif" font-weight="700" fill="#212529" text-anchor="middle">
+          <text x="145" y="140" font-size="40">E</text><text x="145" y="180" font-size="26">F P</text>
+          <text x="145" y="210" font-size="18">T O Z</text><text x="145" y="234" font-size="13">L P E D</text><text x="145" y="254" font-size="9">P E C F D</text>
+        </g>
+        <!-- ตู้ยา -->
+        <rect x="260" y="120" width="170" height="130" rx="6" fill="#fff" stroke="#ced4da" stroke-width="3"/>
+        <line x1="345" y1="120" x2="345" y2="250" stroke="#ced4da" stroke-width="3"/>
+        <rect x="320" y="150" width="50" height="50" rx="6" fill="#fa5252"/><rect x="338" y="158" width="14" height="34" fill="#fff"/><rect x="328" y="168" width="34" height="14" fill="#fff"/>
+        <!-- นาฬิกา -->
+        <g transform="translate(450 50)"><circle r="26" fill="#fff" stroke="#495057" stroke-width="4"/><line x1="0" y1="0" x2="0" y2="-16" stroke="#495057" stroke-width="4"/><line class="tick" x1="0" y1="0" x2="12" y2="0" stroke="#fa5252" stroke-width="3"/></g>
+        <!-- เตียงตรวจ -->
+        <rect x="40" y="370" width="200" height="40" rx="8" fill="#63e6be"/><rect x="40" y="360" width="200" height="14" rx="6" fill="#fff"/>
+        <rect x="56" y="410" width="10" height="40" fill="#868e96"/><rect x="214" y="410" width="10" height="40" fill="#868e96"/>
+      `),
+      fg: svg(`
+        <rect x="-20" y="486" width="840" height="130" fill="#dee2e6"/>
+        <rect x="-20" y="474" width="840" height="18" rx="4" fill="#f8f9fa"/>
+        <g transform="translate(560 380)">
+          <rect x="0" y="0" width="140" height="90" rx="8" fill="#343a40"/><rect x="8" y="8" width="124" height="70" rx="4" fill="#74c0fc"/>
+          <path class="ecg" d="M14 44 L44 44 L52 28 L60 60 L68 44 L126 44" stroke="#fff" stroke-width="3" fill="none"/>
+          <rect x="60" y="90" width="20" height="10" fill="#343a40"/>
+        </g>
+        <g transform="translate(150 440)"><rect width="60" height="40" rx="4" fill="#fff" stroke="#adb5bd" stroke-width="2"/><rect x="22" y="-6" width="16" height="10" rx="2" fill="#868e96"/><line x1="10" y1="16" x2="50" y2="16" stroke="#adb5bd" stroke-width="3"/><line x1="10" y1="26" x2="40" y2="26" stroke="#adb5bd" stroke-width="3"/></g>
+      `),
+    },
+
+    wohnung: {
+      sky: "#fff9db",
+      bg: svg(`
+        <rect width="800" height="600" fill="#fff9db"/>
+        <rect y="440" width="800" height="160" fill="#d9a066"/>
+        <g opacity=".3" stroke="#a0522d" stroke-width="3">${Array.from({ length: 14 }, (_, i) => `<line x1="${i * 64}" y1="440" x2="${i * 64 - 80}" y2="600"/>`).join("")}</g>
+        <rect y="430" width="800" height="12" fill="#fff"/>
+        <!-- หน้าต่างบานใหญ่ -->
+        ${[90, 470].map((x) => `
+          <rect x="${x}" y="60" width="240" height="300" rx="4" fill="#a5d8ff"/>
+          <svg x="${x}" y="60" width="240" height="300" viewBox="0 0 240 300">${clouds()}<g fill="#69db7c"><circle cx="40" cy="300" r="70"/><circle cx="200" cy="310" r="80"/></g></svg>
+          <rect x="${x}" y="60" width="240" height="300" rx="4" fill="none" stroke="#fff" stroke-width="14"/>
+          <line x1="${x + 120}" y1="60" x2="${x + 120}" y2="360" stroke="#fff" stroke-width="10"/>
+          <line x1="${x}" y1="160" x2="${x + 240}" y2="160" stroke="#fff" stroke-width="8"/>
+          <rect x="${x + 20}" y="380" width="200" height="40" rx="6" fill="#f1f3f5" stroke="#dee2e6" stroke-width="3"/>`).join("")}
+        <!-- แสงแดดส่อง -->
+        <g class="sunbeam" fill="#fff3bf"><path d="M90 360 L330 360 L420 600 L60 600Z" opacity=".35"/><path d="M470 360 L710 360 L800 600 L440 600Z" opacity=".35"/></g>
+        <!-- โคมระย้า -->
+        ${lamp(400)}
+      `),
+      fg: "",
+    },
+
+    buero: {
+      sky: "#e7f5ff",
+      bg: svg(`
+        <defs><linearGradient id="bSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#74c0fc"/><stop offset="1" stop-color="#e7f5ff"/></linearGradient></defs>
+        <rect width="800" height="600" fill="#f1f3f5"/>
+        <!-- ผนังกระจกเห็นวิวเมือง -->
+        <rect x="0" y="40" width="800" height="380" fill="url(#bSky)"/>
+        <svg x="0" y="40" width="800" height="380" viewBox="0 0 800 380">${clouds()}
+          <g fill="#91a7ff" opacity=".8"><rect x="20" y="200" width="80" height="180"/><rect x="110" y="150" width="60" height="230"/><rect x="560" y="170" width="70" height="210"/><rect x="640" y="120" width="90" height="260"/><rect x="740" y="220" width="60" height="160"/></g>
+          <g fill="#748ffc"><rect x="396" y="60" width="8" height="320"/><circle cx="400" cy="110" r="22"/><rect x="398" y="10" width="4" height="70"/></g>
+        </svg>
+        <g stroke="#ced4da" stroke-width="10">${[0, 200, 400, 600, 800].map((x) => `<line x1="${x}" y1="40" x2="${x}" y2="420"/>`).join("")}</g>
+        <rect y="30" width="800" height="14" fill="#dee2e6"/>
+        <rect y="420" width="800" height="180" fill="#495057"/>
+        <!-- ชั้นหนังสือ -->
+        <g transform="translate(30 250)"><rect width="150" height="170" fill="#e9ecef" stroke="#adb5bd" stroke-width="4"/>
+          ${[0, 1, 2].map((r) => Array.from({ length: 6 }, (_, i) => `<rect x="${10 + i * 22}" y="${12 + r * 54}" width="16" height="40" fill="${["#fa5252", "#4dabf7", "#ffd43b", "#51cf66", "#845ef7", "#ff922b"][(i + r) % 6]}"/>`).join("")).join("")}
+        </g>
+        <g class="sway" transform="translate(680 300)"><path d="M10 120 L50 120 L44 90 L16 90Z" fill="#fff"/><g fill="#2f9e44"><ellipse cx="30" cy="50" rx="14" ry="44"/><ellipse cx="12" cy="66" rx="10" ry="30" transform="rotate(-25 12 66)"/><ellipse cx="48" cy="66" rx="10" ry="30" transform="rotate(25 48 66)"/></g></g>
+        <rect x="320" y="70" width="160" height="40" rx="8" fill="#fff" opacity=".9"/>
+        <text x="400" y="98" text-anchor="middle" font-family="'Fredoka', sans-serif" font-weight="700" font-size="22" fill="#0ca678">TechNova</text>
+      `),
+      fg: svg(`
+        <rect x="-20" y="480" width="840" height="140" fill="#e9ecef"/>
+        <rect x="-20" y="466" width="840" height="18" rx="4" fill="#ffffff"/>
+        <g transform="translate(560 392)">
+          <path d="M0 74 L140 74 L150 84 L-10 84Z" fill="#adb5bd"/>
+          <rect x="10" y="0" width="120" height="76" rx="6" fill="#343a40"/><rect x="16" y="6" width="108" height="62" rx="3" fill="#e7f5ff"/>
+          <g class="blink-light"><rect x="26" y="16" width="60" height="6" fill="#4dabf7"/></g><rect x="26" y="30" width="80" height="5" fill="#adb5bd"/><rect x="26" y="40" width="70" height="5" fill="#adb5bd"/>
+        </g>
+        <g transform="translate(170 430)">
+          <path d="M0 0 L6 40 L34 40 L40 0Z" fill="#0ca678"/><path d="M38 8 q14 2 8 18" stroke="#0ca678" stroke-width="5" fill="none"/>
+          <g class="steam small" fill="none" stroke="#adb5bd" stroke-width="3" stroke-linecap="round"><path d="M14 -4 q-5 -10 0 -20"/><path d="M26 -4 q5 -10 0 -20"/></g>
+        </g>
+        <g transform="translate(280 450)"><rect width="90" height="22" rx="2" fill="#fff" stroke="#ced4da" stroke-width="2" transform="rotate(-6)"/><text x="10" y="16" font-size="12" font-family="sans-serif" fill="#868e96" transform="rotate(-6)">Lebenslauf</text></g>
+      `),
     },
   };
 
