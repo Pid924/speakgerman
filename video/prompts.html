@@ -51,6 +51,7 @@ const LOOKS = {
   chef: "a confident HR manager in his 40s, short black hair, neat black beard, dark grey suit, white shirt and teal tie",
   jonas: "a relaxed German office colleague in his late 20s, curly brown hair, teal sweater over a white T-shirt, company ID badge",
   max: "a friendly German man around 30, short blond hair, short blond beard, round glasses, red checked flannel shirt",
+  opa: "a chubby, cheerful old Berliner man around 75 with a round belly, rosy cheeks, big white moustache, bushy white eyebrows, grey flat cap, light blue shirt and brown knitted vest",
 };
 const PLACES = {
   cafe: "a cosy Berlin café with a coffee machine, chalkboard menu and warm lights",
@@ -60,6 +61,7 @@ const PLACES = {
   buero: "a modern glass office meeting room with a city view",
   kueche: "a small office kitchen with a coffee machine and a notice board",
   maxroom: "a cosy Berlin Altbau living room with bookshelves, a sofa and papers on the table",
+  kiez: "a sunny street corner in Prenzlauer Berg, Berlin, with old pastel Altbau buildings, a Späti corner shop, chestnut trees and a tram stop",
 };
 const SCN_OF = {}; // nodeId -> scene (ฉากล่าสุดตามเส้นทาง)
 SCENARIOS.forEach((s) => {
@@ -69,6 +71,7 @@ SCENARIOS.forEach((s) => {
     if (SCN_OF[id]) return;
     SCN_OF[id] = sc;
     (n.options || []).forEach((o) => walk(o.next, sc));
+    (n.targets || []).forEach((x) => walk(x, sc));
   };
   walk(s.start, null);
 });
@@ -114,7 +117,7 @@ SCENARIOS.forEach((s) => {
   Object.keys(SCN_OF).filter((id) => STORY[id].speaker && Object.keys(SCN_OF).indexOf(id) >= 0)
     .filter((id) => { // เฉพาะโหนดของเรื่องนี้
       const seen = new Set(); const st = [s.start];
-      while (st.length) { const x = st.pop(); if (seen.has(x)) continue; seen.add(x); (STORY[x].options || []).forEach((o) => st.push(o.next)); }
+      while (st.length) { const x = st.pop(); if (seen.has(x)) continue; seen.add(x); (STORY[x].options || []).forEach((o) => st.push(o.next)); (STORY[x].targets || []).forEach((y) => st.push(y)); }
       return seen.has(id);
     })
     .forEach((id) => {

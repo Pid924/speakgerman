@@ -1,6 +1,6 @@
 // =====================================================================
 //  คำแปลภาษาอังกฤษและดัตช์ (ภาษาไทยอยู่ใน story.js)
-//  รูปแบบ: nodeId: [คำแปลบทพูดตัวละคร, คำแปลตัวเลือก A, คำแปลตัวเลือก B]
+//  รูปแบบ: nodeId: [คำแปลบทพูดตัวละคร, คำแปลตัวเลือก A, B (, C)]
 //          end_xxx: [ชื่อฉากจบ, เนื้อเรื่องฉากจบ]
 // =====================================================================
 
@@ -126,12 +126,12 @@ const UI = {
 
 const META = {
   en: {
-    roles: { lena: "barista at Café Sonne", kontrolleur: "ticket inspector", aerztin: "family doctor", vermieterin: "landlady", chef: "HR manager", jonas: "colleague", max: "German friend" },
-    scenarios: { cafe: "Café & new friends", arzt: "At the doctor's", wohnung: "Viewing an apartment", job: "Job interview", kollege: "Chatting with a colleague", papiere: "Help with paperwork" },
+    roles: { lena: "barista at Café Sonne", kontrolleur: "ticket inspector", aerztin: "family doctor", vermieterin: "landlady", chef: "HR manager", jonas: "colleague", max: "German friend", opa: "neighbourhood grandpa" },
+    scenarios: { cafe: "Café & new friends", arzt: "At the doctor's", wohnung: "Viewing an apartment", job: "Job interview", kollege: "Chatting with a colleague", papiere: "Help with paperwork", opa: "Asking an old local for directions" },
   },
   nl: {
-    roles: { lena: "barista in Café Sonne", kontrolleur: "conducteur", aerztin: "huisarts", vermieterin: "verhuurster", chef: "HR-manager", jonas: "collega", max: "Duitse vriend" },
-    scenarios: { cafe: "Café & nieuwe vrienden", arzt: "Bij de dokter", wohnung: "Een woning bezichtigen", job: "Sollicitatiegesprek", kollege: "Praten met een collega", papiere: "Hulp met papierwerk" },
+    roles: { lena: "barista in Café Sonne", kontrolleur: "conducteur", aerztin: "huisarts", vermieterin: "verhuurster", chef: "HR-manager", jonas: "collega", max: "Duitse vriend", opa: "buurtopa" },
+    scenarios: { cafe: "Café & nieuwe vrienden", arzt: "Bij de dokter", wohnung: "Een woning bezichtigen", job: "Sollicitatiegesprek", kollege: "Praten met een collega", papiere: "Hulp met papierwerk", opa: "De weg vragen aan een buurtopa" },
   },
 };
 
@@ -228,6 +228,31 @@ const TR = {
     end_wg_teilen: ["Split three ways", "In a shared flat the fee is paid only once per household, so you and your flatmates pay about six euros each per month. Easy!"],
     end_lastschrift: ["Direct debit set up", "You set up a direct debit (Lastschrift), everything gets paid on time and no more reminder letters arrive. You're a real grown-up in Germany now!"],
     end_mahnung: ["A reminder letter", "Three months later a reminder (Mahnung) arrives with extra fees. Lesson: never ignore letters from German authorities!"],
+    opa_start: ["Well, young one, you look lost! Can I help you somehow?", "Yes, please! My phone is dead and I'm looking for the flea market in Mauerpark.", "Sorry to bother you. Do you happen to know how I get to Mauerpark?", "No thanks, I'm fine. I'm just having a quick look at the map."],
+    opa_karte: ["At that map? It's been hanging there since nineteen ninety-five! Where do you actually want to go?", "Oh, I didn't know that. I'd actually like to go to Mauerpark.", "To be honest, I'm lost. Could you help me after all?", "To the flea market, but I have no idea which direction to go."],
+    opa_weg: ["To Mauerpark? I've lived just around the corner for fifty years! Are you walking or taking the tram?", "I'd rather walk, then I'll see more of the area.", "The tram would be faster, I think.", "What would you recommend? You know this area best, after all."],
+    opa_fuss: ["Very good! Go straight ahead to the traffic lights, then left into Kastanienallee and keep going to the end.", "So straight to the lights, then left and keep going. Did I understand that correctly?", "And roughly how long does it take on foot?", "Thanks! Is there a good café on the way, maybe?"],
+    opa_richtig: ["Exactly! You listened well. Your German is already excellent. Where are you from?", "From Thailand. I've only been living in Berlin for a few months.", "Thank you for the compliment! I'm from Bangkok.", "From Thailand, but unfortunately my German is far from perfect."],
+    opa_dauer: ["With my old legs twenty minutes, with your young legs maybe ten! Where are you from, by the way?", "From Thailand. I've only been living in Berlin for a few months.", "I bet your legs are faster than you think! I'm from Bangkok.", "From Thailand, but I'm afraid I need to hurry a bit now."],
+    opa_cafe: ["On the corner there's a bakery with the best crumble cake in all of Prenzlauer Berg! But don't tell anyone.", "I promise! May I treat you to a piece of cake as a thank-you?", "Crumble cake? What is that exactly? I've never tried it.", "Thanks for the tip, but I'm in a bit of a hurry, unfortunately."],
+    opa_streusel: ["What, never? A yeast cake with buttery crumble on top, simply heavenly! My grandma used to bake it.", "That sounds delicious! Come along, it's my treat.", "Then I'll try it on the way back, thank you very much!", "I must confess, I actually prefer savoury things."],
+    opa_tram: ["The M1 leaves right over there, just two stops. But careful, on Sundays it's always packed.", "No problem, I don't mind standing a bit.", "Hmm, then maybe I'll walk after all.", "How often does the tram run on Sundays?"],
+    opa_ticket: ["About every ten minutes. Do you have a ticket? In the old days you bought them from the conductor, today it's all on your phone!", "Yes, I have a Deutschlandticket, it's valid everywhere.", "Unfortunately not, and my phone is dead. Where can I buy one?", "On the phone? Oh my goodness, then I'd rather walk."],
+    opa_automat: ["There's a machine on the tram, but it only takes cards or coins. Do you have any change?", "Yes, I have enough coins. Thanks a lot for the tip!", "No, only a twenty-euro note. What do I do now?", "Then I'll just pay by card, that's easiest."],
+    opa_wechseln: ["Come here, I'll change it for you quickly. I always have a wallet full of coins, like all old Berliners!", "That's incredibly kind of you, thank you so much!", "Are you sure? I really don't want to put you to any trouble.", "Thanks, but I'd rather ask in the corner shop next door."],
+    opa_empfehlung: ["On foot, of course! I walk there every day with my dachshund Waldi. You know what, I'll walk part of the way with you!", "That would be wonderful! Then you can tell me something about the area on the way.", "That's very kind, but I really don't want to hold you up.", "Gladly, but only if we don't walk too fast. I'm still a bit tired."],
+    opa_spaziergang: ["You know, the Wall used to stand right here. As a young man I lived on the other side.", "Really? What was life like back then, when the city was still divided?", "I can hardly imagine that. Everything looks so peaceful today.", "Amazing! Were you there when the Wall came down?"],
+    opa_geschichte: ["It was often hard, but we had good times too. Back then neighbours helped each other much more than today.", "That's a shame. Today people often don't even know their neighbours anymore.", "Luckily it's still different in Thailand, everyone knows everyone there.", "Then you're a living history book, Mr Schulze!"],
+    opa_mauerfall: ["You bet! In November eighty-nine I danced in the street and drank sparkling wine with complete strangers.", "That must have been an incredibly emotional moment.", "I learned about it at school, but hearing it from you is something completely different.", "Do you still have any photos from back then?"],
+    opa_ankunft: ["So, here we are! This is Mauerpark. What are you actually looking for at the flea market?", "I still need furniture for my flat, ideally something old with character.", "I'm looking for a present for my mother, something typically Berlin.", "Nothing in particular, really, I just want to enjoy the atmosphere."],
+    opa_thailand: ["Thailand! I was there twenty years ago with my wife. The food was wonderful, but far too spicy for me!", "I hear that a lot! Which dish did you like best?", "Then you really must go back, a lot has changed.", "Nice! But now I need to hurry, the flea market closes soon."],
+    opa_essen: ["That soup with coconut milk, Tom ... Tom Kha! My wife tried to cook it, but it was never the same.", "If you like, I'll cook you a real Tom Kha one day!", "I'd be happy to write down a simple recipe for you.", "I believe it, the right herbs are hard to find here."],
+    end_opa_freund: ["A new grandpa in Berlin (best ending)", "Mr Schulze is so impressed with you that he invites you for coffee and cake every Sunday, and Waldi adores you. In the big city, you've found a second family!"],
+    end_flohmarkt: ["Flea market treasures", "You reach Mauerpark in time, find beautiful old things for little money and sing open-air karaoke with Berliners. A perfect Sunday!"],
+    end_kurz: ["Arrived, but something was missing", "You found the way, but the conversation was short and curt, so Mr Schulze never got to tell his best stories. Next time, try being more polite and chatty."],
+    end_tram: ["Two stops on the M1", "The tram gets you to Mauerpark in no time — but you miss Mr Schulze's wonderful stories. Try walking with him next time."],
+    end_spaeti: ["Change at the corner shop", "The Späti changes your money, but only if you buy something, so you get coins and a bottle of Club-Mate. Mr Schulze waves goodbye from afar."],
+    end_kuchen: ["Crumble cake with Mr Schulze", "You and Mr Schulze share crumble cake while he tells stories of old Berlin until you lose track of time. The flea market has closed, but you've made a wonderful friend across generations!"],
   },
 
   nl: {
@@ -322,5 +347,30 @@ const TR = {
     end_wg_teilen: ["Door drieën delen", "In een gedeelde woning betaal je maar één keer per huishouden, dus jij en je huisgenoten betalen elk ongeveer zes euro per maand. Makkelijk!"],
     end_lastschrift: ["Automatische incasso geregeld", "Je regelt een automatische incasso (Lastschrift), alles wordt op tijd betaald en er komen geen aanmaningen meer. Je bent nu echt volwassen in Duitsland!"],
     end_mahnung: ["Een aanmaning", "Drie maanden later komt er een aanmaning (Mahnung) met extra kosten. Les: negeer nooit brieven van Duitse instanties!"],
+    opa_start: ["Nou, jongmens, u ziet er verdwaald uit! Kan ik u ergens mee helpen?", "Ja, graag! Mijn telefoon is leeg en ik zoek de vlooienmarkt in het Mauerpark.", "Neemt u mij niet kwalijk dat ik stoor. Weet u toevallig hoe ik bij het Mauerpark kom?", "Nee, dank u, ik red me wel. Ik kijk alleen even op de kaart."],
+    opa_karte: ["Op die kaart daar? Die hangt er al sinds negentienhonderdvijfennegentig! Waar wilt u eigenlijk naartoe?", "O, dat wist ik niet. Ik wil eigenlijk naar het Mauerpark.", "Eerlijk gezegd ben ik verdwaald. Zou u me toch kunnen helpen?", "Naar de vlooienmarkt, maar ik heb geen idee welke kant ik op moet."],
+    opa_weg: ["Naar het Mauerpark? Daar woon ik al vijftig jaar om de hoek! Gaat u lopen, of neemt u de tram?", "Ik loop liever, dan zie ik meer van de buurt.", "Met de tram gaat het sneller, denk ik.", "Wat zou u me aanraden? U kent de buurt tenslotte het best."],
+    opa_fuss: ["Heel goed! Loop hier rechtdoor tot het stoplicht, dan links de Kastanienallee in en steeds rechtdoor tot het eind.", "Dus rechtdoor tot het stoplicht, dan links en steeds verder. Heb ik dat goed begrepen?", "En hoe lang duurt het ongeveer te voet?", "Bedankt! Is er onderweg misschien een goed café?"],
+    opa_richtig: ["Precies! U heeft goed geluisterd. U spreekt al prima Duits. Waar komt u vandaan?", "Uit Thailand. Ik woon pas een paar maanden in Berlijn.", "Hartelijk dank voor het compliment! Ik kom uit Bangkok.", "Uit Thailand, maar mijn Duits is helaas nog lang niet perfect."],
+    opa_dauer: ["Met mijn oude benen twintig minuten, met uw jonge benen misschien tien! Waar komt u eigenlijk vandaan?", "Uit Thailand. Ik woon pas een paar maanden in Berlijn.", "Uw benen zijn vast sneller dan u denkt! Ik kom uit Bangkok.", "Uit Thailand, maar ik moet nu helaas een beetje opschieten."],
+    opa_cafe: ["Op de hoek is een bakkerij met de beste kruimeltaart van heel Prenzlauer Berg! Maar zeg het tegen niemand.", "Beloofd! Mag ik u als bedankje op een stuk taart trakteren?", "Kruimeltaart? Wat is dat precies? Dat heb ik nog nooit geproefd.", "Bedankt voor de tip, maar ik heb helaas een beetje haast."],
+    opa_streusel: ["Wat, nog nooit? Een gistcake met boterkruimels erop, gewoon hemels! Mijn oma bakte hem al.", "Dat klinkt heerlijk! Kom toch mee, ik trakteer.", "Dan probeer ik hem op de terugweg, hartelijk dank!", "Ik moet bekennen dat ik eigenlijk liever hartige dingen eet."],
+    opa_tram: ["De M1 vertrekt daar aan de overkant, maar twee haltes. Maar pas op, op zondag zit de tram altijd propvol.", "Geen probleem, ik sta graag een stukje.", "Hmm, dan ga ik misschien toch liever lopen.", "Hoe vaak rijdt de tram eigenlijk op zondag?"],
+    opa_ticket: ["Ongeveer elke tien minuten. Heeft u een kaartje? Vroeger kocht je dat bij de conducteur, nu gaat alles met de telefoon!", "Ja, ik heb een Deutschlandticket, dat is overal geldig.", "Helaas niet, en mijn telefoon is leeg. Waar kan ik er een kopen?", "Met de telefoon? Lieve hemel, dan ga ik liever lopen."],
+    opa_automat: ["In de tram staat een automaat, maar die neemt alleen pinpas of munten. Heeft u kleingeld bij u?", "Ja, ik heb genoeg munten bij me. Bedankt voor de tip!", "Nee, alleen een briefje van twintig euro. Wat moet ik nu doen?", "Dan betaal ik gewoon met mijn pas, dat is het makkelijkst."],
+    opa_wechseln: ["Kom maar, ik wissel het even voor u. Ik heb altijd een portemonnee vol munten, zoals alle oude Berlijners!", "Dat is echt ongelooflijk aardig van u, heel hartelijk bedankt!", "Weet u het zeker? Ik wil u echt geen moeite bezorgen.", "Bedankt, maar ik vraag het liever in de Späti hiernaast."],
+    opa_empfehlung: ["Te voet natuurlijk! Ik loop er elke dag heen met mijn teckel Waldi. Weet u wat, ik loop een stukje met u mee!", "Dat zou geweldig zijn! Dan kunt u me onderweg iets over de buurt vertellen.", "Dat is heel aardig, maar ik wil u echt niet ophouden.", "Graag, maar alleen als we niet te snel lopen. Ik ben nog een beetje moe."],
+    opa_spaziergang: ["Weet u, precies hier stond vroeger de Muur. Als jonge man woonde ik aan de andere kant.", "Echt waar? Hoe was het leven toen de stad nog gedeeld was?", "Dat kan ik me nauwelijks voorstellen. Vandaag ziet alles er zo vredig uit.", "Ongelooflijk! Was u erbij toen de Muur viel?"],
+    opa_geschichte: ["Het was vaak zwaar, maar we hadden ook mooie tijden. De buren hielpen elkaar toen veel meer dan nu.", "Dat vind ik jammer. Tegenwoordig kent men zijn buren vaak niet eens meer.", "In Thailand is dat gelukkig nog anders, daar kent iedereen iedereen.", "Dan bent u een levend geschiedenisboek, meneer Schulze!"],
+    opa_mauerfall: ["Nou en of! In november negenentachtig heb ik met wildvreemden op straat gedanst en bubbels gedronken.", "Dat moet een ongelooflijk emotioneel moment geweest zijn.", "Ik heb er op school over geleerd, maar het van u horen is iets heel anders.", "Heeft u misschien nog foto's van toen?"],
+    opa_ankunft: ["Zo, daar zijn we! Dit is het Mauerpark. Wat zoekt u eigenlijk op de vlooienmarkt?", "Ik heb nog meubels nodig voor mijn woning, het liefst iets ouds met karakter.", "Ik zoek een cadeau voor mijn moeder, iets typisch Berlijns.", "Eigenlijk niets bijzonders, ik wil gewoon van de sfeer genieten."],
+    opa_thailand: ["Thailand! Daar was ik twintig jaar geleden met mijn vrouw. Het eten was heerlijk, maar veel te pittig voor mij!", "Dat hoor ik vaak! Welk gerecht vond u het lekkerst?", "Dan moet u er beslist weer eens heen, er is veel veranderd.", "Leuk! Maar nu moet ik opschieten, de vlooienmarkt sluit zo."],
+    opa_essen: ["Die soep met kokosmelk, Tom ... Tom Kha! Mijn vrouw probeerde hem na te koken, maar het was nooit hetzelfde.", "Als u wilt, kook ik een keer een echte Tom Kha voor u!", "Ik kan graag een eenvoudig recept voor u opschrijven.", "Dat geloof ik, de juiste kruiden zijn hier moeilijk te vinden."],
+    end_opa_freund: ["Een nieuwe opa in Berlijn (beste einde)", "Meneer Schulze is zo onder de indruk dat hij je elke zondag uitnodigt voor koffie en taart, en Waldi is dol op je. In de grote stad heb je een tweede familie gevonden!"],
+    end_flohmarkt: ["Schatten op de vlooienmarkt", "Je bent op tijd in het Mauerpark, vindt mooie oude spullen voor weinig geld en zingt openluchtkaraoke met Berlijners. Een perfecte zondag!"],
+    end_kurz: ["Aangekomen, maar er ontbrak iets", "Je vond de weg, maar het gesprek was kort en kortaf, dus meneer Schulze vertelde zijn mooiste verhalen niet. Probeer de volgende keer beleefder en spraakzamer te zijn."],
+    end_tram: ["Twee haltes met de M1", "De tram brengt je in een mum van tijd naar het Mauerpark, maar je mist de mooie verhalen van meneer Schulze. Loop de volgende keer met hem mee."],
+    end_spaeti: ["Wisselgeld in de Späti", "De Späti wisselt je geld alleen als je iets koopt, dus je krijgt munten én een fles Club-Mate. Meneer Schulze zwaait je van ver gedag."],
+    end_kuchen: ["Kruimeltaart met meneer Schulze", "Jij en meneer Schulze eten samen kruimeltaart terwijl hij over het oude Berlijn vertelt en jullie de tijd vergeten. De vlooienmarkt is dicht, maar je hebt een geweldige vriend van een andere generatie!"],
   },
 };

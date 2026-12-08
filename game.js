@@ -250,7 +250,9 @@
   }
 
   function goTo(id) {
-    const node = STORY[id];
+    let node = STORY[id];
+    // โหนดตัดสินเส้นทาง (เช่น เลือกฉากจบตามคะแนนความเป็นมิตร)
+    while (node.route) { id = node.route(state.vars); node = STORY[id]; }
     state.nodeId = id;
     state.node = node;
     state.fails = 0;
@@ -286,7 +288,7 @@
         else if (match.chosen != null) el.classList.add("faded");
         else if (match.best === i) el.classList.add("closest");
       }
-      el.innerHTML = `<div class="letter">${"AB"[i]}</div><div class="body"><div class="opt-de"></div><div class="opt-th"></div></div>`;
+      el.innerHTML = `<div class="letter">${"ABCD"[i]}</div><div class="body"><div class="opt-de"></div><div class="opt-th"></div></div>`;
       const de = el.querySelector(".opt-de");
       const marks = match && (match.chosen === i || (match.chosen == null && match.best === i)) ? match.results[i].marks : null;
       o.de.split(/\s+/).forEach((w, k) => {
@@ -335,6 +337,7 @@
       state.busy = true;
       $("btn-mic").disabled = true;
       const opt = node.options[m.best];
+      state.vars.nett = (state.vars.nett || 0) + (opt.add || 0);
       state.stats.lines++;
       state.stats.scoreSum += Math.min(1, top.score);
       renderOptions(node.options, { ...m, chosen: m.best });
@@ -514,6 +517,7 @@
     state.scene = null;
     state.speaker = null;
     state.stats = { lines: 0, tries: 0, scoreSum: 0 };
+    state.vars = { nett: 0 };
     document.body.classList.toggle("hide-th", !$("opt-showth").checked);
     showScreen("game-screen");
     // iOS ต้องเริ่ม TTS จากการกดของผู้ใช้

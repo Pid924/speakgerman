@@ -15,6 +15,7 @@ const CHARACTERS = {
   chef: { name: "Herr Yilmaz", role: "ผู้จัดการฝ่ายบุคคล", gender: "m" },
   jonas: { name: "Jonas", role: "เพื่อนร่วมงาน", gender: "m" },
   max: { name: "Max", role: "เพื่อนชาวเยอรมัน", gender: "m" },
+  opa: { name: "Herr Schulze", role: "คุณลุงแถวบ้าน", gender: "m" },
 };
 
 const SCENE_NAMES = {
@@ -29,6 +30,7 @@ const SCENE_NAMES = {
   buero: "Vorstellungsgespräch · TechNova GmbH",
   kueche: "Teeküche im Büro · Montagmorgen",
   maxroom: "Bei Max · Altbauwohnung in Friedrichshain",
+  kiez: "Straßenecke in Prenzlauer Berg · Sonntag",
 };
 
 const STORY = {
@@ -848,6 +850,277 @@ Object.assign(STORY, {
 });
 
 // =====================================================================
+//  สถานการณ์ที่ 7: ถามทางคุณลุงแถวบ้าน (Nach dem Weg fragen) — 3 ตัวเลือกทุกบท
+//  add = คะแนนความเป็นมิตร (nett) ที่มีผลต่อฉากจบ
+// =====================================================================
+Object.assign(STORY, {
+  opa_start: {
+    scene: "kiez", speaker: "opa",
+    de: "Na, junger Mensch, Sie sehen aber verloren aus! Kann ich Ihnen irgendwie helfen?",
+    th: "อ้าว พ่อหนุ่ม/แม่หนู ดูเหมือนหลงทางนะ ให้ลุงช่วยอะไรไหม?",
+    options: [
+      { de: "Ja, gerne! Mein Handy ist leer, und ich suche den Flohmarkt im Mauerpark.",
+        th: "ได้เลยครับ/ค่ะ! มือถือแบตหมด แล้วฉันกำลังหาตลาดนัดของมือสองที่ Mauerpark", next: "opa_weg" },
+      { de: "Entschuldigen Sie bitte die Störung. Wissen Sie zufällig, wie ich zum Mauerpark komme?",
+        th: "ขอโทษที่รบกวนนะครับ/คะ คุณพอจะรู้ไหมว่าไป Mauerpark ยังไง?", next: "opa_weg", add: 1 },
+      { de: "Nein danke, ich komme schon klar. Ich schaue nur kurz auf die Karte.",
+        th: "ไม่เป็นไร ขอบคุณ ฉันจัดการได้ แค่ดูแผนที่แป๊บเดียว", next: "opa_karte", add: -1 },
+    ],
+  },
+  opa_karte: {
+    speaker: "opa",
+    de: "Auf die Karte da? Die hängt hier schon seit neunzehnhundertfünfundneunzig! Wo wollen Sie denn eigentlich hin?",
+    th: "แผนที่นั่นน่ะเหรอ? มันติดอยู่ตรงนี้ตั้งแต่ปี 1995 แล้ว! จริง ๆ จะไปไหนล่ะ?",
+    options: [
+      { de: "Oh, das wusste ich nicht. Ich möchte eigentlich zum Mauerpark.",
+        th: "โอ้ ไม่รู้มาก่อนเลย จริง ๆ ฉันอยากไป Mauerpark", next: "opa_weg" },
+      { de: "Ehrlich gesagt habe ich mich verlaufen. Könnten Sie mir doch helfen?",
+        th: "พูดตรง ๆ ฉันหลงทาง ช่วยฉันหน่อยได้ไหม?", next: "opa_weg", add: 1 },
+      { de: "Zum Flohmarkt, aber ich habe keine Ahnung, in welche Richtung ich gehen muss.",
+        th: "ไปตลาดนัด แต่ไม่รู้เลยว่าต้องเดินไปทางไหน", next: "opa_weg" },
+    ],
+  },
+  opa_weg: {
+    speaker: "opa",
+    de: "Zum Mauerpark? Da wohne ich seit fünfzig Jahren um die Ecke! Gehen Sie zu Fuß, oder nehmen Sie die Straßenbahn?",
+    th: "Mauerpark เหรอ? ลุงอยู่แถวนั้นมาห้าสิบปีแล้ว! จะเดินไป หรือนั่งรถราง?",
+    options: [
+      { de: "Ich gehe lieber zu Fuß, dann sehe ich mehr von der Gegend.",
+        th: "ขอเดินดีกว่า จะได้เห็นย่านนี้มากขึ้น", next: "opa_fuss" },
+      { de: "Mit der Straßenbahn wäre es schneller, glaube ich.",
+        th: "นั่งรถรางน่าจะเร็วกว่านะ", next: "opa_tram" },
+      { de: "Was würden Sie mir denn empfehlen? Sie kennen sich hier ja am besten aus.",
+        th: "คุณลุงแนะนำแบบไหนครับ/คะ? คุณลุงรู้จักแถวนี้ดีที่สุดอยู่แล้ว", next: "opa_empfehlung", add: 1 },
+    ],
+  },
+  opa_fuss: {
+    speaker: "opa",
+    de: "Sehr gut! Gehen Sie hier geradeaus bis zur Ampel, dann links in die Kastanienallee und immer weiter bis zum Ende.",
+    th: "ดีมาก! เดินตรงไปจนถึงไฟแดง แล้วเลี้ยวซ้ายเข้าถนนคาสตาเนียนอัลเล แล้วเดินตรงไปเรื่อย ๆ จนสุด",
+    options: [
+      { de: "Also geradeaus bis zur Ampel, dann links und immer weiter. Habe ich das richtig verstanden?",
+        th: "ตรงไปถึงไฟแดง เลี้ยวซ้าย แล้วตรงไปเรื่อย ๆ ฉันเข้าใจถูกไหม?", next: "opa_richtig", add: 1 },
+      { de: "Und wie lange dauert das ungefähr zu Fuß?",
+        th: "แล้วเดินไปใช้เวลาประมาณเท่าไหร่?", next: "opa_dauer" },
+      { de: "Danke! Gibt es unterwegs vielleicht ein gutes Café?",
+        th: "ขอบคุณ! ระหว่างทางมีคาเฟ่ดี ๆ ไหม?", next: "opa_cafe" },
+    ],
+  },
+  opa_richtig: {
+    speaker: "opa",
+    de: "Ganz genau! Sie haben aber gut zugehört. Sie sprechen ja schon prima Deutsch. Woher kommen Sie denn?",
+    th: "ถูกต้อง! ตั้งใจฟังดีนะเนี่ย พูดเยอรมันเก่งแล้วนะ มาจากไหนล่ะ?",
+    options: [
+      { de: "Aus Thailand. Ich wohne erst seit ein paar Monaten in Berlin.",
+        th: "จากประเทศไทย เพิ่งอยู่เบอร์ลินมาไม่กี่เดือน", next: "opa_thailand" },
+      { de: "Vielen Dank für das Kompliment! Ich komme aus Bangkok.",
+        th: "ขอบคุณสำหรับคำชมครับ/ค่ะ! ฉันมาจากกรุงเทพฯ", next: "opa_thailand", add: 1 },
+      { de: "Aus Thailand, aber mein Deutsch ist leider noch lange nicht perfekt.",
+        th: "จากไทย แต่ภาษาเยอรมันยังห่างไกลจากคำว่าสมบูรณ์แบบ", next: "opa_thailand" },
+    ],
+  },
+  opa_dauer: {
+    speaker: "opa",
+    de: "Mit meinen alten Beinen zwanzig Minuten, mit Ihren jungen Beinen vielleicht zehn! Woher kommen Sie eigentlich?",
+    th: "ขาแก่ ๆ ของลุงใช้ยี่สิบนาที ขาหนุ่มสาวอย่างเธออาจแค่สิบนาที! ว่าแต่มาจากไหนล่ะ?",
+    options: [
+      { de: "Aus Thailand. Ich wohne erst seit ein paar Monaten in Berlin.",
+        th: "จากประเทศไทย เพิ่งอยู่เบอร์ลินมาไม่กี่เดือน", next: "opa_thailand" },
+      { de: "Ihre Beine sind bestimmt schneller, als Sie denken! Ich komme aus Bangkok.",
+        th: "ขาคุณลุงต้องเร็วกว่าที่คิดแน่ ๆ! ฉันมาจากกรุงเทพฯ", next: "opa_thailand", add: 1 },
+      { de: "Aus Thailand, aber ich muss mich jetzt leider ein bisschen beeilen.",
+        th: "จากไทย แต่ตอนนี้ต้องรีบหน่อยแล้ว", next: "opa_end", add: -1 },
+    ],
+  },
+  opa_cafe: {
+    speaker: "opa",
+    de: "An der Ecke gibt es eine Bäckerei mit dem besten Streuselkuchen in ganz Prenzlauer Berg! Aber verraten Sie es keinem.",
+    th: "ตรงหัวมุมมีร้านเบเกอรี่ที่มีเค้กชโตรยเซิลอร่อยที่สุดในย่านเพรนซ์เลาเออร์แบร์ก! แต่อย่าบอกใครนะ",
+    options: [
+      { de: "Versprochen! Darf ich Sie als Dankeschön auf ein Stück Kuchen einladen?",
+        th: "สัญญา! ขอเลี้ยงเค้กคุณลุงสักชิ้นเป็นการขอบคุณได้ไหม?", next: "end_kuchen" },
+      { de: "Streuselkuchen? Was ist das genau? Das habe ich noch nie probiert.",
+        th: "เค้กชโตรยเซิลคืออะไรเหรอ? ไม่เคยลองเลย", next: "opa_streusel" },
+      { de: "Danke für den Tipp, aber ich habe es leider etwas eilig.",
+        th: "ขอบคุณสำหรับคำแนะนำ แต่ตอนนี้รีบนิดหน่อย", next: "opa_end", add: -1 },
+    ],
+  },
+  opa_streusel: {
+    speaker: "opa",
+    de: "Was, noch nie? Ein Hefekuchen mit Butterstreuseln obendrauf, einfach himmlisch! Den hat schon meine Oma gebacken.",
+    th: "อะไรนะ ไม่เคยเลยเหรอ? เค้กยีสต์โรยหน้าด้วยเนยกรุบ ๆ อร่อยสุดยอด! คุณยายของลุงก็อบเป็นประจำ",
+    options: [
+      { de: "Das klingt köstlich! Kommen Sie doch mit, ich lade Sie ein.",
+        th: "ฟังดูอร่อยมาก! ไปด้วยกันสิ ฉันเลี้ยงเอง", next: "end_kuchen" },
+      { de: "Dann probiere ich ihn auf dem Rückweg, vielen Dank!",
+        th: "งั้นขากลับจะแวะลองนะ ขอบคุณมาก!", next: "opa_end" },
+      { de: "Ich muss gestehen, ich mag eigentlich lieber herzhafte Sachen.",
+        th: "ต้องสารภาพว่าจริง ๆ ชอบของคาวมากกว่า", next: "opa_end" },
+    ],
+  },
+  opa_tram: {
+    speaker: "opa",
+    de: "Die M1 fährt gleich da drüben ab, nur zwei Stationen. Aber Vorsicht, sonntags ist die Bahn immer total voll.",
+    th: "รถราง M1 ออกจากป้ายตรงโน้น แค่สองป้ายเอง แต่ระวังนะ วันอาทิตย์คนแน่นตลอด",
+    options: [
+      { de: "Kein Problem, ich stehe gern ein bisschen.",
+        th: "ไม่เป็นไร ยืนนิดหน่อยไม่เป็นปัญหา", next: "opa_ticket" },
+      { de: "Hmm, dann gehe ich vielleicht doch lieber zu Fuß.",
+        th: "อืม งั้นเดินไปดีกว่ามั้ง", next: "opa_fuss" },
+      { de: "Wie oft fährt die Straßenbahn denn am Sonntag?",
+        th: "วันอาทิตย์รถรางมาบ่อยแค่ไหน?", next: "opa_ticket" },
+    ],
+  },
+  opa_ticket: {
+    speaker: "opa",
+    de: "Ungefähr alle zehn Minuten. Haben Sie denn eine Fahrkarte? Früher hat man die beim Schaffner gekauft, heute geht alles mit dem Handy!",
+    th: "ประมาณทุกสิบนาที มีตั๋วหรือยัง? สมัยก่อนซื้อกับพนักงานบนรถ เดี๋ยวนี้ทุกอย่างใช้มือถือหมด!",
+    options: [
+      { de: "Ja, ich habe ein Deutschlandticket, das gilt überall.",
+        th: "มีครับ/ค่ะ ฉันมีดอยช์ลันด์ทิกเก็ต ใช้ได้ทุกที่", next: "end_tram" },
+      { de: "Leider nicht, und mein Handy ist ja leer. Wo kann ich eine kaufen?",
+        th: "ยังไม่มี แล้วมือถือก็แบตหมด ซื้อได้ที่ไหน?", next: "opa_automat" },
+      { de: "Mit dem Handy? Ach du meine Güte, dann gehe ich lieber zu Fuß.",
+        th: "ใช้มือถือเหรอ? ตายแล้ว งั้นเดินไปดีกว่า", next: "opa_fuss" },
+    ],
+  },
+  opa_automat: {
+    speaker: "opa",
+    de: "In der Bahn gibt es einen Automaten, der nimmt aber nur Karte oder Münzen. Haben Sie Kleingeld dabei?",
+    th: "บนรถรางมีตู้ขายตั๋ว แต่รับแค่บัตรกับเหรียญ มีเหรียญติดตัวไหม?",
+    options: [
+      { de: "Ja, ich habe genug Münzen dabei. Vielen Dank für den Tipp!",
+        th: "มีเหรียญพอ ขอบคุณสำหรับคำแนะนำ!", next: "end_tram" },
+      { de: "Nein, nur einen Zwanzig-Euro-Schein. Was mache ich denn jetzt?",
+        th: "ไม่มี มีแต่แบงก์ยี่สิบยูโร ทำยังไงดี?", next: "opa_wechseln" },
+      { de: "Dann zahle ich einfach mit Karte, das ist am einfachsten.",
+        th: "งั้นจ่ายด้วยบัตรเลย ง่ายที่สุด", next: "end_tram" },
+    ],
+  },
+  opa_wechseln: {
+    speaker: "opa",
+    de: "Kommen Sie, ich wechsle Ihnen das schnell. Ich habe immer ein Portemonnaie voller Münzen, wie alle alten Berliner!",
+    th: "มานี่ ลุงแลกให้เอง ลุงพกกระเป๋าเงินเต็มไปด้วยเหรียญตลอด เหมือนคนเบอร์ลินรุ่นเก่าทุกคนนั่นแหละ!",
+    options: [
+      { de: "Das ist wirklich unglaublich nett von Ihnen, vielen herzlichen Dank!",
+        th: "คุณลุงใจดีมากจริง ๆ ขอบคุณจากใจเลยครับ/ค่ะ!", next: "opa_end", add: 2 },
+      { de: "Sind Sie sicher? Ich möchte Ihnen wirklich keine Umstände machen.",
+        th: "แน่ใจเหรอครับ/คะ? ไม่อยากรบกวนคุณลุงเลย", next: "opa_end", add: 1 },
+      { de: "Danke, aber ich frage lieber im Späti nebenan.",
+        th: "ขอบคุณ แต่ขอไปถามที่ร้านชเปติข้าง ๆ ดีกว่า", next: "end_spaeti" },
+    ],
+  },
+  opa_empfehlung: {
+    speaker: "opa",
+    de: "Zu Fuß natürlich! Ich laufe jeden Tag mit meinem Dackel Waldi dorthin. Wissen Sie was, ich begleite Sie ein Stück!",
+    th: "เดินสิ! ลุงเดินไปทุกวันกับวัลดี้ หมาดัชชุนด์ของลุง รู้อะไรไหม เดี๋ยวลุงเดินไปส่งสักช่วง!",
+    options: [
+      { de: "Das wäre wunderbar! Dann können Sie mir unterwegs etwas über die Gegend erzählen.",
+        th: "ดีมากเลย! ระหว่างทางคุณลุงจะได้เล่าเรื่องย่านนี้ให้ฟัง", next: "opa_spaziergang", add: 2 },
+      { de: "Das ist sehr nett, aber ich möchte Sie wirklich nicht aufhalten.",
+        th: "ใจดีมาก แต่ไม่อยากรบกวนเวลาคุณลุงจริง ๆ", next: "opa_fuss" },
+      { de: "Gerne, aber nur, wenn wir nicht zu schnell gehen. Ich bin noch etwas müde.",
+        th: "ได้เลย แต่ขอเดินช้า ๆ นะ ยังเหนื่อยอยู่นิดหน่อย", next: "opa_spaziergang", add: 1 },
+    ],
+  },
+  opa_spaziergang: {
+    speaker: "opa",
+    de: "Wissen Sie, genau hier stand früher die Mauer. Als junger Mann habe ich auf der anderen Seite gewohnt.",
+    th: "รู้ไหม ตรงนี้แหละเคยเป็นที่ตั้งกำแพงเบอร์ลิน ตอนหนุ่ม ๆ ลุงอาศัยอยู่อีกฝั่งหนึ่ง",
+    options: [
+      { de: "Wirklich? Wie war das Leben damals, als die Stadt noch geteilt war?",
+        th: "จริงเหรอ? ชีวิตสมัยที่เมืองยังถูกแบ่งเป็นยังไงบ้าง?", next: "opa_geschichte", add: 1 },
+      { de: "Das kann ich mir kaum vorstellen. Heute sieht alles so friedlich aus.",
+        th: "นึกภาพแทบไม่ออกเลย ทุกวันนี้ดูสงบสุขมาก", next: "opa_geschichte" },
+      { de: "Wahnsinn! Waren Sie dabei, als die Mauer gefallen ist?",
+        th: "สุดยอด! คุณลุงอยู่ที่นั่นตอนกำแพงถูกทลายไหม?", next: "opa_mauerfall", add: 1 },
+    ],
+  },
+  opa_geschichte: {
+    speaker: "opa",
+    de: "Es war oft schwer, aber wir hatten auch schöne Zeiten. Die Nachbarn haben sich damals viel mehr geholfen als heute.",
+    th: "หลายครั้งก็ลำบาก แต่ก็มีช่วงเวลาดี ๆ สมัยนั้นเพื่อนบ้านช่วยเหลือกันมากกว่าทุกวันนี้เยอะ",
+    options: [
+      { de: "Das finde ich schade. Heute kennt man seine Nachbarn oft gar nicht mehr.",
+        th: "น่าเสียดายนะ ทุกวันนี้หลายคนไม่รู้จักเพื่อนบ้านเลย", next: "opa_ankunft" },
+      { de: "In Thailand ist das zum Glück noch anders, da kennt jeder jeden.",
+        th: "โชคดีที่ไทยยังไม่เป็นแบบนั้น ทุกคนรู้จักกันหมด", next: "opa_ankunft", add: 1 },
+      { de: "Dann sind Sie ja ein lebendiges Geschichtsbuch, Herr Schulze!",
+        th: "งั้นคุณลุงก็เป็นหนังสือประวัติศาสตร์เดินได้เลยนะครับ/คะ คุณชูลท์เซอ!", next: "opa_ankunft", add: 1 },
+    ],
+  },
+  opa_mauerfall: {
+    speaker: "opa",
+    de: "Und ob! Im November neunundachtzig habe ich mit wildfremden Leuten auf der Straße getanzt und Sekt getrunken.",
+    th: "แน่นอนสิ! พฤศจิกายนปี 89 ลุงเต้นรำบนถนนและดื่มสปาร์กลิงไวน์กับคนแปลกหน้าเต็มไปหมด",
+    options: [
+      { de: "Das muss ein unglaublich emotionaler Moment gewesen sein.",
+        th: "ต้องเป็นช่วงเวลาที่ซาบซึ้งมากแน่ ๆ", next: "opa_ankunft", add: 1 },
+      { de: "Davon habe ich in der Schule gelernt, aber es von Ihnen zu hören, ist etwas ganz anderes.",
+        th: "ฉันเคยเรียนเรื่องนี้ที่โรงเรียน แต่ได้ฟังจากคุณลุงเองมันต่างกันมาก", next: "opa_ankunft", add: 1 },
+      { de: "Haben Sie vielleicht noch Fotos von damals?",
+        th: "คุณลุงยังมีรูปสมัยนั้นอยู่ไหม?", next: "opa_ankunft" },
+    ],
+  },
+  opa_ankunft: {
+    speaker: "opa",
+    de: "So, da sind wir! Das ist der Mauerpark. Was suchen Sie denn eigentlich auf dem Flohmarkt?",
+    th: "เอาล่ะ ถึงแล้ว! นี่แหละ Mauerpark ว่าแต่มาหาอะไรที่ตลาดนัดล่ะ?",
+    options: [
+      { de: "Ich brauche noch Möbel für meine Wohnung, am liebsten etwas Altes mit Charakter.",
+        th: "ยังต้องการเฟอร์นิเจอร์เข้าห้อง ชอบของเก่าที่มีเสน่ห์", next: "opa_end" },
+      { de: "Ich suche ein Geschenk für meine Mutter, etwas typisch Berlinerisches.",
+        th: "กำลังหาของขวัญให้แม่ อะไรที่เป็นสไตล์เบอร์ลินแท้ ๆ", next: "opa_end", add: 1 },
+      { de: "Eigentlich nichts Bestimmtes, ich möchte einfach die Atmosphäre genießen.",
+        th: "จริง ๆ ไม่ได้มาหาอะไรเป็นพิเศษ แค่อยากมาซึมซับบรรยากาศ", next: "opa_end" },
+    ],
+  },
+  opa_thailand: {
+    speaker: "opa",
+    de: "Thailand! Da war ich vor zwanzig Jahren mit meiner Frau. Das Essen war herrlich, aber viel zu scharf für mich!",
+    th: "ประเทศไทย! ลุงเคยไปกับภรรยาเมื่อยี่สิบปีก่อน อาหารอร่อยมาก แต่เผ็ดเกินไปสำหรับลุง!",
+    options: [
+      { de: "Das höre ich oft! Welches Gericht hat Ihnen denn am besten geschmeckt?",
+        th: "ได้ยินแบบนี้บ่อยเลย! คุณลุงชอบอาหารจานไหนที่สุด?", next: "opa_essen", add: 1 },
+      { de: "Dann müssen Sie unbedingt mal wieder hinfahren, es hat sich viel verändert.",
+        th: "งั้นต้องกลับไปอีกนะ เปลี่ยนไปเยอะแล้ว", next: "opa_end" },
+      { de: "Schön! Aber jetzt muss ich mich langsam beeilen, der Flohmarkt schließt bald.",
+        th: "ดีจัง! แต่ตอนนี้ต้องรีบแล้ว ตลาดนัดใกล้ปิดแล้ว", next: "opa_end", add: -1 },
+    ],
+  },
+  opa_essen: {
+    speaker: "opa",
+    de: "Diese Suppe mit Kokosmilch, Tom ... Tom Kha! Meine Frau hat versucht, sie nachzukochen, aber es war nie dasselbe.",
+    th: "ซุปกะทินั่นไง ต้ม... ต้มข่า! ภรรยาลุงพยายามทำตาม แต่ไม่เคยได้รสเหมือนเลย",
+    options: [
+      { de: "Wenn Sie möchten, koche ich Ihnen einmal eine richtige Tom Kha!",
+        th: "ถ้าคุณลุงอยาก ฉันจะทำต้มข่าแท้ ๆ ให้กินสักครั้ง!", next: "opa_end", add: 2 },
+      { de: "Ich kann Ihnen gern ein einfaches Rezept aufschreiben.",
+        th: "ฉันเขียนสูตรง่าย ๆ ให้ได้นะ", next: "opa_end", add: 1 },
+      { de: "Das glaube ich, die richtigen Kräuter findet man hier nur schwer.",
+        th: "เชื่อเลย สมุนไพรแท้ ๆ หาที่นี่ยากมาก", next: "opa_end" },
+    ],
+  },
+  // จุดตัดสินฉากจบตามคะแนนความเป็นมิตร
+  opa_end: {
+    route: (v) => (v.nett >= 4 ? "end_opa_freund" : v.nett >= 1 ? "end_flohmarkt" : "end_kurz"),
+    targets: ["end_opa_freund", "end_flohmarkt", "end_kurz"],
+  },
+  end_opa_freund: { scene: "kiez", ending: { id: "opa_freund", emoji: "👴", title: "คุณปู่คนใหม่ในเบอร์ลิน (ฉากจบที่ดีที่สุด)",
+    text: "คุณชูลท์เซอประทับใจคุณมาก ชวนมากินกาแฟกับเค้กที่บ้านทุกวันอาทิตย์ และวัลดี้ก็ติดคุณแจ ในเมืองใหญ่ คุณได้ครอบครัวที่สองแล้ว!" } },
+  end_flohmarkt: { scene: "kiez", ending: { id: "flohmarkt", emoji: "🛍️", title: "ขุมทรัพย์ที่ตลาดนัด",
+    text: "คุณไปถึง Mauerpark ทันเวลา เจอของเก่าสวย ๆ ในราคาถูก และได้ร้องเพลงคาราโอเกะกลางแจ้งกับคนเบอร์ลิน วันอาทิตย์ที่สมบูรณ์แบบ!" } },
+  end_kurz: { scene: "kiez", ending: { id: "kurz", emoji: "🗺️", title: "ถึงแล้ว แต่ขาดอะไรไปนิด",
+    text: "คุณหาทางเจอ แต่บทสนทนาสั้นและห้วนไปหน่อย คุณลุงเลยไม่ได้เล่าเรื่องเด็ด ๆ ให้ฟัง ครั้งหน้าลองสุภาพและคุยเล่นมากขึ้นดูนะ" } },
+  end_tram: { scene: "kiez", ending: { id: "tram", emoji: "🚋", title: "นั่งรถราง M1 ฉิวเดียวถึง",
+    text: "คุณนั่งรถรางสองป้ายก็ถึง Mauerpark เร็วทันใจ แต่พลาดเรื่องเล่าสนุก ๆ ของคุณลุงไป ลองเดินไปด้วยกันครั้งหน้านะ" } },
+  end_spaeti: { scene: "kiez", ending: { id: "spaeti", emoji: "🏪", title: "แลกเงินที่ร้านชเปติ",
+    text: "ร้านชเปติแลกเหรียญให้แต่ต้องซื้อของด้วย คุณได้ทั้งเหรียญและน้ำมาเต (Club-Mate) หนึ่งขวด คุณลุงยิ้มและโบกมือลาอยู่ไกล ๆ" } },
+  end_kuchen: { scene: "cafe", ending: { id: "kuchen", emoji: "🍰", title: "เค้กชโตรยเซิลกับคุณลุง",
+    text: "คุณกับคุณลุงนั่งกินเค้กชโตรยเซิลด้วยกัน ลุงเล่าเรื่องเบอร์ลินสมัยก่อนจนลืมเวลา ตลาดนัดปิดพอดี แต่คุณได้เพื่อนต่างวัยที่ดีที่สุด!" } },
+});
+
+// =====================================================================
 //  รายการสถานการณ์ (หน้าเลือกเรื่อง)
 // =====================================================================
 const SCENARIOS = [
@@ -863,4 +1136,6 @@ const SCENARIOS = [
     endings: ["afterwork", "teamwork", "profi", "kochen", "currywurst", "stress"] },
   { id: "papiere", emoji: "📄", title: "Papierkram mit Max", th: "ขอเพื่อนช่วยเรื่องเอกสาร", start: "doc_start",
     endings: ["formular", "buergeramt", "termin", "freundschaft", "telefon", "lastschrift", "wg_teilen", "bussgeld", "mahnung"] },
+  { id: "opa", emoji: "🧓", title: "Nach dem Weg fragen", th: "ถามทางคุณลุงแถวบ้าน", start: "opa_start",
+    endings: ["opa_freund", "kuchen", "flohmarkt", "tram", "spaeti", "kurz"] },
 ];

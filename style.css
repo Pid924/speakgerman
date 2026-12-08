@@ -244,3 +244,8 @@ body.hide-th .dlg-th, body.hide-th .opt-th { display: none; }
 .lang-row { display: flex; gap: 6px; justify-content: center; align-items: center; flex-wrap: wrap; margin: 6px 0 8px; font-size: 14px; }
 .lang-btn { font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; border: 2px solid #ecd9c6; background: #fff; border-radius: 999px; padding: 3px 10px; }
 .lang-btn.on { border-color: var(--accent); background: #ffe8d6; color: var(--accent-dark); }
+
+.tail { transform-box: fill-box; transform-origin: 100% 100%; animation: wag .35s ease-in-out infinite alternate; }
+@keyframes wag { from { transform: rotate(-18deg); } to { transform: rotate(14deg); } }
+.pigeon { animation: peck 1.6s ease-in-out infinite; transform-box: fill-box; transform-origin: bottom center; }
+@keyframes peck { 40%, 60% { transform: rotate(14deg) translateY(2px); } }

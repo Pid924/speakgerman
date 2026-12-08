@@ -4,9 +4,19 @@
 
 const ART = (() => {
   // ---------------------------------------------------------------- ตัวละคร
-  const TORSO = "M24 420 C24 334 60 306 120 302 C180 306 216 334 216 420Z";
+  const TORSO_SLIM = "M24 420 C24 334 60 306 120 302 C180 306 216 334 216 420Z";
+  const TORSO_FAT = "M-36 420 C-40 312 40 286 120 284 C200 286 280 312 276 420Z";
   function outfit(o) {
+    const TORSO = o.fat ? TORSO_FAT : TORSO_SLIM;
     switch (o.outfit) {
+      case "vest":
+        return `<path d="${TORSO}" fill="#a5d8ff"/>
+         <path d="${o.fat ? "M-6 420 C-6 340 50 312 96 304 L120 360 L144 304 C190 312 246 340 246 420Z" : "M30 420 C26 350 60 318 96 304 L120 360 L144 304 C180 318 214 350 210 420Z"}" fill="#8b5a2b"/>
+         <g stroke="#6f4520" stroke-width="3" opacity=".6">${[60, 80, 100, 140, 160, 180].map((x) => `<line x1="${x}" y1="330" x2="${x}" y2="420"/>`).join("")}</g>
+         <path d="M96 304 L120 360 L144 304" fill="none" stroke="#6f4520" stroke-width="4"/>
+         ${[372, 392, 412].map((y) => `<circle cx="120" cy="${y}" r="4" fill="#f1e3c8"/>`).join("")}
+         <path d="M102 300 L120 316 L138 300" fill="#e7f5ff"/>
+         ${o.fat ? `<ellipse cx="120" cy="410" rx="150" ry="70" fill="#8b5a2b"/><path d="M-10 380 Q120 330 250 380" stroke="#6f4520" stroke-width="4" fill="none" opacity=".5"/><path d="M120 360 L120 420" stroke="#6f4520" stroke-width="4"/>${[380, 400].map((y) => `<circle cx="120" cy="${y}" r="4" fill="#f1e3c8"/>`).join("")}` : ""}`;
       case "uniform":
         return `<path d="${TORSO}" fill="#1d2d5c"/>
          <path d="M98 302 L120 360 L142 302Z" fill="#f1f3f5"/>
@@ -68,6 +78,8 @@ const ART = (() => {
       front = `<path d="M60 180 C56 116 98 100 124 102 C166 104 188 140 182 182 C170 152 148 136 120 134 C100 150 80 166 60 180Z" fill="${o.hair}"/>`;
     else if (o.hairStyle === "bun")
       front = `<path d="M60 196 C52 132 90 116 120 116 C150 116 188 132 180 196 C176 160 156 140 120 142 C86 140 66 160 60 196Z" fill="${o.hair}"/>`;
+    else if (o.hairStyle === "bald")
+      front = `<g fill="${o.hair}"><ellipse cx="62" cy="176" rx="12" ry="22"/><ellipse cx="178" cy="176" rx="12" ry="22"/></g>`;
     else if (o.hairStyle === "curly")
       front = `<g fill="${o.hair}">${[[66,170,18],[80,140,22],[104,124,24],[132,120,24],[158,132,22],[176,160,18],[92,150,16],[146,146,16],[120,140,16]].map(([x,y,r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join("")}</g>`;
     else
@@ -84,6 +96,11 @@ const ART = (() => {
          <path d="M50 156 Q120 172 192 156 L190 168 Q120 186 52 168Z" fill="#111827"/>
          <circle cx="120" cy="124" r="9" fill="#f2c94c" stroke="#b8901f" stroke-width="2"/>`
       : "";
+    const flatcap = o.flatcap
+      ? `<path d="M56 162 C52 110 92 94 126 96 C164 98 192 118 186 160 Z" fill="#868e96"/>
+         <g stroke="#6c757d" stroke-width="2" opacity=".7">${[110, 122, 134, 146].map((y) => `<path d="M62 ${y + 14} Q120 ${y - 6} 182 ${y + 14}" fill="none"/>`).join("")}</g>
+         <path d="M52 158 Q120 150 194 156 Q204 170 186 174 Q120 166 58 172 Q44 168 52 158Z" fill="#6c757d"/>
+         <circle cx="122" cy="98" r="5" fill="#6c757d"/>` : "";
     const mustache = o.mustache
       ? `<path d="M98 220 Q110 210 120 218 Q130 210 142 220 Q132 230 120 224 Q108 230 98 220Z" fill="${o.hair}"/>` : "";
     const beard = o.beard
@@ -100,12 +117,13 @@ const ART = (() => {
       <ellipse cx="62" cy="200" rx="10" ry="15" fill="${skinShade}"/>
       <ellipse cx="178" cy="200" rx="10" ry="15" fill="${skinShade}"/>
       ${o.earring ? `<circle cx="62" cy="218" r="4" fill="#f2c94c"/><circle cx="178" cy="218" r="4" fill="#f2c94c"/>` : ""}
-      <ellipse cx="120" cy="192" rx="58" ry="66" fill="${skin}"/>
+      ${o.fat ? `<ellipse cx="120" cy="246" rx="44" ry="20" fill="${skinShade}"/>` : ""}
+      <ellipse cx="120" cy="192" rx="${o.fat ? 66 : 58}" ry="${o.fat ? 68 : 66}" fill="${skin}"/>
       ${beard}
       ${h.front}
-      ${cap}
-      <path d="M88 176 Q100 168 112 175" stroke="${o.brow || o.hairDark}" stroke-width="4" fill="none" stroke-linecap="round"/>
-      <path d="M128 175 Q140 168 152 176" stroke="${o.brow || o.hairDark}" stroke-width="4" fill="none" stroke-linecap="round"/>
+      ${cap}${flatcap}
+      <path d="M88 176 Q100 168 112 175" stroke="${o.brow || o.hairDark}" stroke-width="${o.bushy ? 8 : 4}" fill="none" stroke-linecap="round"/>
+      <path d="M128 175 Q140 168 152 176" stroke="${o.brow || o.hairDark}" stroke-width="${o.bushy ? 8 : 4}" fill="none" stroke-linecap="round"/>
       <g class="eyes">
         <ellipse cx="100" cy="194" rx="7" ry="9" fill="#2b2118"/>
         <ellipse cx="140" cy="194" rx="7" ry="9" fill="#2b2118"/>
@@ -114,8 +132,8 @@ const ART = (() => {
       </g>
       ${o.glasses ? `<g fill="none" stroke="${o.glasses}" stroke-width="3"><circle cx="100" cy="194" r="15"/><circle cx="140" cy="194" r="15"/><path d="M115 194 L125 194"/></g>` : ""}
       ${o.wrinkles ? `<path d="M78 206 q4 4 8 2 M154 208 q4 2 8 -2" stroke="${skinShade}" stroke-width="2.5" fill="none"/>` : ""}
-      <ellipse cx="86" cy="220" rx="10" ry="6" fill="#ff8787" opacity=".35"/>
-      <ellipse cx="154" cy="220" rx="10" ry="6" fill="#ff8787" opacity=".35"/>
+      <ellipse cx="86" cy="220" rx="${o.fat ? 15 : 10}" ry="${o.fat ? 9 : 6}" fill="#ff8787" opacity="${o.fat ? 0.55 : 0.35}"/>
+      <ellipse cx="154" cy="220" rx="${o.fat ? 15 : 10}" ry="${o.fat ? 9 : 6}" fill="#ff8787" opacity="${o.fat ? 0.55 : 0.35}"/>
       <path d="M118 200 Q114 212 120 214" stroke="${skinShade}" stroke-width="3" fill="none" stroke-linecap="round"/>
       ${mustache}
       <g class="mouth">
@@ -141,6 +159,8 @@ const ART = (() => {
       brow: "#868e96", hairStyle: "bun", outfit: "cardigan", glasses: "#862e9c", wrinkles: true }),
     jonas: character({ id: "jonas", skin: "#f3cfb0", skinShade: "#dcae8a", hair: "#8d5524", hairDark: "#5e3816",
       hairStyle: "curly", outfit: "sweater" }),
+    opa: character({ id: "opa", skin: "#f9d6c1", skinShade: "#e5b49a", hair: "#f1f3f5", hairDark: "#dee2e6", brow: "#ced4da",
+      hairStyle: "bald", outfit: "vest", fat: true, flatcap: true, mustache: true, bushy: true, wrinkles: true }),
     max: character({ id: "max", skin: "#f8d9bf", skinShade: "#e2b593", hair: "#f2c14e", hairDark: "#c9952a",
       hairStyle: "short", outfit: "flannel", glasses: "#495057", beard: true }),
     chef: character({ id: "chef", skin: "#e0b088", skinShade: "#c48f66", hair: "#212529", hairDark: "#111",
@@ -529,6 +549,49 @@ const ART = (() => {
         <g transform="translate(600 420)"><path d="M0 0 L6 46 L38 46 L44 0Z" fill="#fff" stroke="#dee2e6"/><path d="M42 8 q16 2 10 20" stroke="#fff" stroke-width="5" fill="none"/>
           <g class="steam" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M16 -4 q-5 -10 0 -20"/><path d="M28 -4 q5 -10 0 -20"/></g></g>
         <g transform="translate(400 452)"><rect width="16" height="70" rx="3" fill="#fab005" transform="rotate(70)"/><path d="M-66 24 L-74 30 L-64 30Z" fill="#343a40"/></g>
+      `),
+    },
+
+    kiez: {
+      sky: "#a5d8ff",
+      bg: svg(`
+        <defs><linearGradient id="kSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#74c0fc"/><stop offset="1" stop-color="#d0ebff"/></linearGradient></defs>
+        <rect width="800" height="600" fill="url(#kSky)"/>
+        ${clouds()}
+        <!-- ตึกเก่าสีพาสเทล -->
+        ${[[0, 120, "#ffd8a8"], [170, 90, "#d3f9d8"], [330, 140, "#ffc9c9"], [500, 100, "#e5dbff"], [650, 130, "#fff3bf"]].map(([x, y, c]) => `
+          <rect x="${x}" y="${y}" width="${x === 650 ? 150 : 160}" height="${470 - y}" fill="${c}"/>
+          <rect x="${x}" y="${y}" width="${x === 650 ? 150 : 160}" height="14" fill="rgba(0,0,0,.08)"/>
+          ${Array.from({ length: Math.floor((420 - y) / 70) }, (_, r) => [0, 1, 2].map((k) => `<rect x="${x + 18 + k * 48}" y="${y + 30 + r * 70}" width="28" height="42" rx="3" fill="#74c0fc" stroke="#fff" stroke-width="4"/>`).join("")).join("")}`).join("")}
+        <!-- ร้านชเปติ -->
+        <rect x="330" y="380" width="160" height="90" fill="#495057"/>
+        <rect x="336" y="386" width="148" height="56" fill="#ffe066" opacity=".85"/>
+        <rect x="320" y="356" width="180" height="28" rx="4" fill="#e03131"/>
+        <text x="410" y="377" text-anchor="middle" font-family="'Fredoka',sans-serif" font-weight="700" font-size="20" fill="#fff">SPÄTI</text>
+        <circle class="blink-light" cx="470" cy="398" r="5" fill="#51cf66"/>
+        <rect y="470" width="800" height="130" fill="#ced4da"/>
+        <rect y="470" width="800" height="12" fill="#adb5bd"/>
+        <g stroke="#adb5bd" stroke-width="3">${Array.from({ length: 16 }, (_, i) => `<line x1="${i * 54}" y1="482" x2="${i * 54 - 30}" y2="600"/>`).join("")}</g>
+        <!-- ป้ายถนน + ป้ายรถราง -->
+        <g transform="translate(120 330)"><rect x="-3" y="0" width="6" height="150" fill="#495057"/><rect x="-60" y="-6" width="120" height="26" rx="3" fill="#fff" stroke="#212529" stroke-width="3"/><text x="0" y="13" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="13" fill="#212529">Kastanienallee</text></g>
+        <g transform="translate(640 320)"><rect x="-3" y="0" width="6" height="160" fill="#495057"/><circle cx="0" cy="0" r="22" fill="#ffd43b" stroke="#2b8a3e" stroke-width="5"/><text x="0" y="7" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="20" fill="#2b8a3e">H</text><rect x="-18" y="28" width="36" height="20" rx="3" fill="#e03131"/><text x="0" y="43" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="13" fill="#fff">M1</text></g>
+        <!-- ต้นเกาลัด -->
+        <g class="sway" transform="translate(230 240)"><rect x="34" y="120" width="16" height="120" fill="#8b5a3c"/><circle cx="42" cy="90" r="64" fill="#40c057"/><circle cx="10" cy="110" r="36" fill="#37b24d"/><circle cx="76" cy="112" r="38" fill="#37b24d"/></g>
+        <g transform="translate(560 430)"><rect x="0" y="0" width="200" height="14" rx="4" fill="#2b8a3e"/><rect x="0" y="-40" width="200" height="12" rx="4" fill="#2b8a3e"/><rect x="14" y="14" width="10" height="40" fill="#343a40"/><rect x="176" y="14" width="10" height="40" fill="#343a40"/></g>
+        <!-- นกพิราบ -->
+        <g class="pigeon"><ellipse cx="560" cy="490" rx="14" ry="9" fill="#868e96"/><circle cx="572" cy="482" r="6" fill="#868e96"/><path d="M577 482 l6 2 l-6 2Z" fill="#f08c00"/></g>
+        <g class="flap"><path d="M90 140 q10 -10 20 0 q10 -10 20 0" stroke="#343a40" stroke-width="3" fill="none"/></g>
+      `),
+      fg: svg(`
+        <!-- หมาดัชชุนด์ -->
+        <g class="dog" transform="translate(110 500)">
+          <ellipse cx="50" cy="40" rx="50" ry="17" fill="#8d4b1f"/>
+          <ellipse cx="104" cy="26" rx="20" ry="16" fill="#8d4b1f"/><ellipse cx="120" cy="32" rx="12" ry="8" fill="#a0522d"/><circle cx="130" cy="31" r="4" fill="#212529"/>
+          <ellipse class="ear" cx="96" cy="32" rx="8" ry="15" fill="#5e2f12"/><circle cx="108" cy="22" r="3" fill="#212529"/>
+          <rect x="10" y="48" width="9" height="18" rx="4" fill="#5e2f12"/><rect x="80" y="48" width="9" height="18" rx="4" fill="#5e2f12"/>
+          <path class="tail" d="M2 34 Q-20 18 -14 6" stroke="#8d4b1f" stroke-width="7" fill="none" stroke-linecap="round"/>
+          <rect x="84" y="36" width="20" height="6" rx="3" fill="#e03131"/>
+        </g>
       `),
     },
   };
