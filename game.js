@@ -418,21 +418,38 @@
       }
       // no-speech / aborted: ไม่ต้องทำอะไร ให้ onend เริ่มฟังใหม่
     };
+    rec.onstart = () => { if (mic) mic.active = true; };
     rec.onend = () => {
       if (!mic) return;
+      mic.active = false;
       if (mic.session) { mic.done.push(mic.session); mic.session = ""; }
       if (mic.fatal) { const msg = mic.fatal; endMic(); setFeedback(msg, "bad"); return; }
-      if (mic.stopping) { const text = micText(); endMic(); evaluate(text ? [text] : []); return; }
+      if (mic.stopping) { finishMic(); return; }
       // ผู้เล่นยังไม่กดหยุด: ฟังต่อ
       mic.restarts++;
-      if (mic.restarts > 200) { const text = micText(); endMic(); evaluate(text ? [text] : []); return; }
-      setTimeout(() => { if (mic && !mic.stopping) { try { openRecognizer(); rec.start(); } catch (err) {} } }, 150);
+      if (mic.restarts > 200) { finishMic(); return; }
+      setTimeout(restartRecognizer, 150);
     };
+  }
+  // มือถือบางรุ่นเริ่มไมค์ใหม่ไม่ติดในครั้งแรก จึงลองซ้ำหลายครั้ง
+  function restartRecognizer(tries = 0) {
+    if (!mic || mic.stopping) return;
+    try { openRecognizer(); rec.start(); }
+    catch (err) { if (tries < 5) setTimeout(() => restartRecognizer(tries + 1), 300); }
+  }
+  // ส่งคำตอบ (กันเรียกซ้ำ)
+  function finishMic() {
+    if (!mic) return;
+    clearTimeout(mic.stopTimer);
+    const text = micText();
+    endMic();
+    evaluate(text ? [text] : []);
   }
 
   function endMic() {
+    if (mic) clearTimeout(mic.stopTimer);
     mic = null;
-    if (rec) { rec.onend = rec.onresult = rec.onerror = null; try { rec.abort(); } catch (e) {} }
+    if (rec) { rec.onstart = rec.onend = rec.onresult = rec.onerror = null; try { rec.abort(); } catch (e) {} }
     rec = null;
     setMicUI(false);
   }
@@ -443,15 +460,19 @@
     if (!SR) { $("type-box").classList.remove("hidden"); $("type-input").focus(); return; }
     if (mic) {
       // กดครั้งที่สอง = หยุดแล้วส่งคำตอบ
+      if (mic.stopping) return;
       mic.stopping = true;
       $("mic-hint").textContent = t("checking");
-      try { rec.stop(); } catch (e) { const t = micText(); endMic(); evaluate(t ? [t] : []); }
+      // ถ้าไมค์อยู่ระหว่างเริ่มใหม่ หรือมือถือไม่ส่ง onend กลับมา ให้ส่งคำตอบเองภายใน 1.2 วินาที (กันค้าง)
+      if (!mic.active || !rec) { finishMic(); return; }
+      mic.stopTimer = setTimeout(finishMic, 1200);
+      try { rec.stop(); } catch (e) { finishMic(); }
       return;
     }
     stopSpeaking();
     const v = $("npc-video"); if (v) v.pause();
     renderOptions(state.node.options, null);
-    mic = { done: [], session: "", stopping: false, fatal: null, restarts: 0 };
+    mic = { done: [], session: "", stopping: false, fatal: null, restarts: 0, active: false, stopTimer: null };
     setMicUI(true);
     showLive();
     openRecognizer();
