@@ -249,3 +249,9 @@ body.hide-th .dlg-th, body.hide-th .opt-th { display: none; }
 @keyframes wag { from { transform: rotate(-18deg); } to { transform: rotate(14deg); } }
 .pigeon { animation: peck 1.6s ease-in-out infinite; transform-box: fill-box; transform-origin: bottom center; }
 @keyframes peck { 40%, 60% { transform: rotate(14deg) translateY(2px); } }
+.lamp { transform-box: fill-box; transform-origin: top center; animation: lamp 3.5s ease-in-out infinite; }
+@keyframes lamp { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
+.bubbles circle { animation: steam 2s linear infinite; opacity: 0; }
+.bubbles circle:nth-child(2) { animation-delay: .7s; } .bubbles circle:nth-child(3) { animation-delay: 1.4s; }
+.flicker { transform-box: fill-box; transform-origin: bottom center; animation: flicker .25s ease-in-out infinite alternate; }
+@keyframes flicker { from { transform: scale(1, 1) rotate(-3deg); } to { transform: scale(.9, 1.12) rotate(3deg); } }

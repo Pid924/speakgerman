@@ -16,6 +16,7 @@ const CHARACTERS = {
   jonas: { name: "Jonas", role: "เพื่อนร่วมงาน", gender: "m" },
   max: { name: "Max", role: "เพื่อนชาวเยอรมัน", gender: "m" },
   opa: { name: "Herr Schulze", role: "คุณลุงแถวบ้าน", gender: "m" },
+  wirt: { name: "Herr Bauer", role: "เจ้าของร้านอาหาร", gender: "m" },
 };
 
 const SCENE_NAMES = {
@@ -31,6 +32,7 @@ const SCENE_NAMES = {
   kueche: "Teeküche im Büro · Montagmorgen",
   maxroom: "Bei Max · Altbauwohnung in Friedrichshain",
   kiez: "Straßenecke in Prenzlauer Berg · Sonntag",
+  gasthaus: "Gasthaus Zur Linde · Schöneberg",
 };
 
 const STORY = {
@@ -1121,6 +1123,307 @@ Object.assign(STORY, {
 });
 
 // =====================================================================
+//  สถานการณ์ที่ 8: ร้านอาหารของคุณลุงเจ้าของร้าน (Im Gasthaus) — 3 ตัวเลือกทุกบท
+//  add = คะแนนความเป็นมิตร (nett) ที่มีผลต่อฉากจบ
+// =====================================================================
+Object.assign(STORY, {
+  wirt_start: {
+    scene: "gasthaus", speaker: "wirt",
+    de: "Guten Abend und herzlich willkommen im Gasthaus Zur Linde! Haben Sie reserviert, oder sind Sie spontan vorbeigekommen?",
+    th: "สวัสดีตอนเย็น ยินดีต้อนรับสู่ร้าน Zur Linde! จองโต๊ะไว้หรือเปล่า หรือแวะมาเองแบบไม่ได้วางแผน?",
+    options: [
+      { de: "Guten Abend! Ich habe leider nicht reserviert. Haben Sie noch einen Tisch für eine Person frei?",
+        th: "สวัสดีครับ/ค่ะ! เสียดายที่ไม่ได้จองไว้ ยังมีโต๊ะว่างสำหรับหนึ่งคนไหม?", next: "wirt_tisch" },
+      { de: "Ganz spontan, ehrlich gesagt. Es hat draußen auf der Straße so herrlich gerochen!",
+        th: "แวะมาเองเลย พูดตรง ๆ คือกลิ่นหอมลอยไปถึงข้างนอกถนนเลย!", next: "wirt_tisch", add: 1 },
+      { de: "Einen Tisch, bitte. Ich habe nicht viel Zeit, also bitte schnell.",
+        th: "ขอโต๊ะหนึ่ง ไม่ค่อยมีเวลา เร็ว ๆ หน่อยนะ", next: "wirt_eilig", add: -1 },
+    ],
+  },
+  wirt_eilig: {
+    speaker: "wirt",
+    de: "Schnell? Bei uns wird alles frisch gekocht, junger Mensch! Aber gut, die Gulaschsuppe geht ganz schnell. Möchten Sie die?",
+    th: "เร็ว ๆ เหรอ? ร้านเราทำสดทุกจานนะ พ่อหนุ่ม/แม่หนู! แต่ก็ได้ ซุปกูลาชเสิร์ฟได้เร็วมาก เอาไหม?",
+    options: [
+      { de: "Ja, perfekt. Eine Gulaschsuppe und ein Wasser, bitte.",
+        th: "ได้ เยี่ยมเลย ซุปกูลาชหนึ่งที่กับน้ำเปล่าหนึ่งแก้ว", next: "wirt_rechnung" },
+      { de: "Entschuldigung, das war unhöflich von mir. Ich nehme mir doch etwas Zeit.",
+        th: "ขอโทษครับ/ค่ะ เมื่อกี้เสียมารยาทไปหน่อย งั้นขอใช้เวลาสักหน่อยดีกว่า", next: "wirt_tisch", add: 2 },
+      { de: "Haben Sie vielleicht auch etwas zum Mitnehmen?",
+        th: "มีอะไรแบบสั่งกลับบ้านไหม?", next: "end_mitnehmen" },
+    ],
+  },
+  wirt_tisch: {
+    speaker: "wirt",
+    de: "Sie haben Glück, der Tisch am Fenster ist gerade frei geworden. Setzen Sie sich! Was darf ich Ihnen zu trinken bringen?",
+    th: "โชคดีนะ โต๊ะริมหน้าต่างเพิ่งว่างพอดี นั่งเลย! จะรับเครื่องดื่มอะไรดี?",
+    options: [
+      { de: "Ein großes Bier vom Fass, bitte. Welches können Sie empfehlen?",
+        th: "เบียร์สดแก้วใหญ่หนึ่งแก้ว แนะนำตัวไหนดี?", next: "wirt_bier" },
+      { de: "Für mich bitte nur eine Apfelschorle, ich trinke keinen Alkohol.",
+        th: "ขอแค่น้ำแอปเปิลโซดา ฉันไม่ดื่มแอลกอฮอล์", next: "wirt_schorle" },
+      { de: "Was trinken die Berliner denn typischerweise zum Abendessen?",
+        th: "คนเบอร์ลินปกติดื่มอะไรกับมื้อเย็นเหรอ?", next: "wirt_bier", add: 1 },
+    ],
+  },
+  wirt_bier: {
+    speaker: "wirt",
+    de: "Unser Hausbier braue ich selbst im Keller, ein dunkles Landbier. Das Rezept hat schon mein Vater erfunden!",
+    th: "เบียร์ประจำร้านลุงหมักเองในห้องใต้ดิน เป็นเบียร์ดำสไตล์ชนบท สูตรนี้พ่อของลุงคิดขึ้นเลยนะ!",
+    options: [
+      { de: "Dann muss ich es unbedingt probieren. Ein großes, bitte!",
+        th: "งั้นต้องลองให้ได้ ขอแก้วใหญ่เลย!", next: "wirt_karte", add: 1 },
+      { de: "Sie brauen Ihr eigenes Bier? Wie lange dauert das denn?",
+        th: "คุณลุงหมักเบียร์เองเหรอ? ใช้เวลานานแค่ไหน?", next: "wirt_brauen", add: 1 },
+      { de: "Ich mag eigentlich lieber helles Bier. Haben Sie auch ein Pils?",
+        th: "จริง ๆ ชอบเบียร์สีอ่อนมากกว่า มีพิลส์ไหม?", next: "wirt_karte" },
+    ],
+  },
+  wirt_brauen: {
+    speaker: "wirt",
+    de: "Ungefähr sechs Wochen, mit viel Geduld und Liebe. Wenn Sie möchten, zeige ich Ihnen nachher den Keller.",
+    th: "ประมาณหกสัปดาห์ ต้องใช้ความอดทนและความรักเยอะ ถ้าอยาก เดี๋ยวลุงพาไปดูห้องใต้ดินทีหลังได้นะ",
+    options: [
+      { de: "Sehr gern! Das wäre wirklich ein besonderes Erlebnis für mich.",
+        th: "อยากไปมากเลย! คงเป็นประสบการณ์พิเศษจริง ๆ", next: "wirt_karte", add: 2 },
+      { de: "Das ist sehr nett, aber ich möchte Sie nicht von der Arbeit abhalten.",
+        th: "ใจดีมาก แต่ไม่อยากรบกวนเวลาทำงานของคุณลุง", next: "wirt_karte", add: 1 },
+      { de: "Vielleicht ein anderes Mal, heute bin ich ziemlich müde.",
+        th: "ไว้คราวหน้าดีกว่า วันนี้ค่อนข้างเหนื่อย", next: "wirt_karte" },
+    ],
+  },
+  wirt_schorle: {
+    speaker: "wirt",
+    de: "Kein Problem! Unsere Schorle machen wir mit Äpfeln aus dem Garten meiner Schwester in Brandenburg.",
+    th: "ไม่มีปัญหา! น้ำแอปเปิลโซดาของร้านทำจากแอปเปิลในสวนของน้องสาวลุงที่บรันเดินบวร์ก",
+    options: [
+      { de: "Wie schön! Dann schmeckt sie bestimmt viel besser als aus dem Supermarkt.",
+        th: "ดีจัง! งั้นต้องอร่อยกว่าในซูเปอร์มาร์เก็ตเยอะแน่ ๆ", next: "wirt_karte", add: 1 },
+      { de: "Super, dann bitte eine große Schorle mit viel Eis.",
+        th: "เยี่ยม งั้นขอแก้วใหญ่ ใส่น้ำแข็งเยอะ ๆ", next: "wirt_karte" },
+      { de: "Hat Ihre Schwester einen großen Garten auf dem Land?",
+        th: "น้องสาวคุณลุงมีสวนใหญ่ที่ต่างจังหวัดเหรอ?", next: "wirt_karte", add: 1 },
+    ],
+  },
+  wirt_karte: {
+    speaker: "wirt",
+    de: "So, hier ist die Speisekarte. Heute empfehle ich die Schweinshaxe mit Sauerkraut, aber Vorsicht, die ist riesig, genau wie ich!",
+    th: "เอาล่ะ นี่เมนู วันนี้ลุงแนะนำขาหมูเยอรมันกับซาวเออร์เคราท์ แต่ระวังนะ จานใหญ่มาก ใหญ่เหมือนลุงเลย!",
+    options: [
+      { de: "Haha, das klingt nach einer echten Herausforderung. Die nehme ich!",
+        th: "ฮ่า ๆ ฟังดูเป็นความท้าทายจริง ๆ เอาจานนี้เลย!", next: "wirt_haxe", add: 1 },
+      { de: "Ich esse leider kein Schweinefleisch. Haben Sie auch etwas Vegetarisches?",
+        th: "เสียดายที่ฉันไม่กินหมู มีเมนูมังสวิรัติไหม?", next: "wirt_vegi" },
+      { de: "Und was ist Ihr persönliches Lieblingsgericht auf der Karte?",
+        th: "แล้วจานโปรดของคุณลุงเองในเมนูคืออะไร?", next: "wirt_liebling", add: 1 },
+    ],
+  },
+  wirt_haxe: {
+    speaker: "wirt",
+    de: "Mutig! Dazu gibt es Kartoffelknödel und scharfen Senf. Wie hungrig sind Sie denn? Eine halbe Portion geht auch.",
+    th: "กล้าหาญ! เสิร์ฟคู่กับเกี๊ยวมันฝรั่งและมัสตาร์ดเผ็ด หิวแค่ไหนล่ะ? ครึ่งที่ก็ได้นะ",
+    options: [
+      { de: "Ich habe seit dem Frühstück nichts gegessen, also bitte die ganze Portion!",
+        th: "ไม่ได้กินอะไรเลยตั้งแต่มื้อเช้า ขอเต็มที่เลย!", next: "wirt_warten" },
+      { de: "Lieber eine halbe Portion, dann bleibt noch Platz für den Nachtisch.",
+        th: "ขอครึ่งที่ดีกว่า จะได้มีที่ว่างไว้ของหวาน", next: "wirt_warten", add: 1 },
+      { de: "Könnten Sie statt Sauerkraut vielleicht einen Salat dazu machen?",
+        th: "เปลี่ยนซาวเออร์เคราท์เป็นสลัดได้ไหม?", next: "wirt_warten" },
+    ],
+  },
+  wirt_vegi: {
+    speaker: "wirt",
+    de: "Natürlich! Meine Käsespätzle sind die besten in ganz Berlin, mit Röstzwiebeln und viel Bergkäse.",
+    th: "มีแน่นอน! ชเปตเซิลชีสของลุงอร่อยที่สุดในเบอร์ลิน โรยหอมเจียวและชีสภูเขาเยอะ ๆ",
+    options: [
+      { de: "Das klingt fantastisch, die nehme ich sehr gern!",
+        th: "ฟังดูยอดเยี่ยม เอาจานนี้เลย!", next: "wirt_warten", add: 1 },
+      { de: "Sind die sehr schwer? Ich möchte heute eher etwas Leichtes essen.",
+        th: "หนักท้องมากไหม? วันนี้อยากกินอะไรเบา ๆ", next: "wirt_leicht" },
+      { de: "Was genau sind Spätzle? Davon habe ich noch nie gehört.",
+        th: "ชเปตเซิลคืออะไรเหรอ? ไม่เคยได้ยินเลย", next: "wirt_spaetzle", add: 1 },
+    ],
+  },
+  wirt_spaetzle: {
+    speaker: "wirt",
+    de: "Das sind kleine Nudeln aus Mehl, Eiern und Wasser. Meine Oma hat sie noch mit dem Messer vom Brett geschabt!",
+    th: "มันคือเส้นก๋วยเตี๋ยวเล็ก ๆ ทำจากแป้ง ไข่ และน้ำ คุณยายของลุงยังใช้มีดขูดแป้งลงจากเขียงเองเลย!",
+    options: [
+      { de: "Und machen Sie die heute auch noch von Hand?",
+        th: "แล้วทุกวันนี้คุณลุงยังทำด้วยมืออยู่ไหม?", next: "wirt_warten", add: 1 },
+      { de: "Das erinnert mich ein bisschen an die Nudeln bei uns in Thailand.",
+        th: "ทำให้นึกถึงก๋วยเตี๋ยวที่ไทยนิดหน่อย", next: "wirt_thai", add: 1 },
+      { de: "Interessant! Dann probiere ich sie heute zum ersten Mal.",
+        th: "น่าสนใจ! งั้นวันนี้จะลองเป็นครั้งแรก", next: "wirt_warten" },
+    ],
+  },
+  wirt_leicht: {
+    speaker: "wirt",
+    de: "Leicht? In meinem Gasthaus? Na gut, ich kann Ihnen eine Kartoffelsuppe mit frischem Brot machen.",
+    th: "เบา ๆ เหรอ? ในร้านของลุงเนี่ยนะ? ก็ได้ ลุงทำซุปมันฝรั่งกับขนมปังสดให้ได้",
+    options: [
+      { de: "Perfekt, das ist genau das Richtige für heute Abend.",
+        th: "เพอร์เฟกต์ เหมาะกับคืนนี้พอดีเลย", next: "wirt_warten" },
+      { de: "Ach, dann doch lieber die Käsespätzle. Man lebt nur einmal!",
+        th: "อ้า งั้นเอาชเปตเซิลชีสดีกว่า ชีวิตมีครั้งเดียว!", next: "wirt_warten", add: 1 },
+      { de: "Haben Sie nicht einfach nur einen gemischten Salat?",
+        th: "ไม่มีแค่สลัดรวมธรรมดาเหรอ?", next: "wirt_warten", add: -1 },
+    ],
+  },
+  wirt_liebling: {
+    speaker: "wirt",
+    de: "Ehrlich gesagt die Königsberger Klopse, nach dem Rezept meiner Frau. Sie hat dreißig Jahre hier in der Küche gestanden.",
+    th: "บอกตรง ๆ คือมีทบอลเคอนิกส์แบร์ก ตามสูตรของภรรยาลุง เธอยืนทำอาหารในครัวนี้มาสามสิบปี",
+    options: [
+      { de: "Dann nehme ich die Klopse, zu Ehren Ihrer Frau!",
+        th: "งั้นขอมีทบอล เพื่อเป็นเกียรติแก่ภรรยาคุณลุง!", next: "wirt_frau", add: 2 },
+      { de: "Was sind Königsberger Klopse genau?",
+        th: "มีทบอลเคอนิกส์แบร์กคืออะไรเหรอ?", next: "wirt_klopse" },
+      { de: "Kocht Ihre Frau heute nicht mehr hier in der Küche?",
+        th: "ทุกวันนี้ภรรยาคุณลุงไม่ได้ทำอาหารในครัวแล้วเหรอ?", next: "wirt_frau", add: 1 },
+    ],
+  },
+  wirt_klopse: {
+    speaker: "wirt",
+    de: "Fleischbällchen in einer weißen Soße mit Kapern, dazu Salzkartoffeln. Ein echter Klassiker aus Ostpreußen.",
+    th: "ลูกชิ้นเนื้อในซอสขาวใส่เคเปอร์ กินกับมันฝรั่งต้ม เป็นอาหารคลาสสิกจากปรัสเซียตะวันออก",
+    options: [
+      { de: "Kapern und Fleischbällchen? Das klingt ungewöhnlich, aber ich probiere es!",
+        th: "เคเปอร์กับลูกชิ้นเนื้อ? ฟังดูแปลก แต่ขอลองดู!", next: "wirt_warten", add: 1 },
+      { de: "Hm, ich mag keine Kapern. Kann man die vielleicht weglassen?",
+        th: "อืม ไม่ชอบเคเปอร์ ไม่ใส่ได้ไหม?", next: "wirt_warten" },
+      { de: "Das klingt lecker. Hat Ihre Frau Ihnen das Rezept beigebracht?",
+        th: "ฟังดูอร่อย ภรรยาคุณลุงสอนสูตรนี้ให้เหรอ?", next: "wirt_frau", add: 1 },
+    ],
+  },
+  wirt_frau: {
+    speaker: "wirt",
+    de: "Meine Erika ist letztes Jahr in Rente gegangen. Jetzt koche ich allein, und ehrlich gesagt vermisse ich sie jeden Tag in der Küche.",
+    th: "เอริกาภรรยาลุงเกษียณไปเมื่อปีที่แล้ว ตอนนี้ลุงทำอาหารคนเดียว บอกตรง ๆ ว่าคิดถึงเธอในครัวทุกวัน",
+    options: [
+      { de: "Das verstehe ich. Man merkt, wie sehr Sie Ihr Gasthaus lieben.",
+        th: "เข้าใจเลย ดูออกว่าคุณลุงรักร้านนี้มากแค่ไหน", next: "wirt_warten", add: 1 },
+      { de: "Dann ist sie bestimmt stolz, dass Sie ihre Rezepte weiterkochen.",
+        th: "งั้นเธอต้องภูมิใจแน่ ๆ ที่คุณลุงยังทำอาหารตามสูตรของเธอต่อ", next: "wirt_warten", add: 2 },
+      { de: "Kommt sie denn manchmal noch zum Essen vorbei?",
+        th: "แล้วเธอยังแวะมากินข้าวที่ร้านบ้างไหม?", next: "wirt_warten", add: 1 },
+    ],
+  },
+  wirt_thai: {
+    speaker: "wirt",
+    de: "Aus Thailand kommen Sie? Ich liebe Pad Thai! Aber ehrlich, ich weiß überhaupt nicht, wie man das richtig kocht.",
+    th: "มาจากประเทศไทยเหรอ? ลุงชอบผัดไทยมาก! แต่บอกตรง ๆ ไม่รู้เลยว่าทำยังไงให้ถูกต้อง",
+    options: [
+      { de: "Wenn Sie wollen, zeige ich Ihnen irgendwann, wie man es richtig macht!",
+        th: "ถ้าคุณลุงอยาก วันหลังฉันจะสอนทำแบบถูกต้องให้!", next: "wirt_warten", add: 2 },
+      { de: "Das Geheimnis ist Tamarinde, die bekommt man im Asialaden.",
+        th: "เคล็ดลับคือมะขามเปียก หาซื้อได้ที่ร้านของเอเชีย", next: "wirt_warten", add: 1 },
+      { de: "Ehrlich gesagt koche ich selbst auch nicht besonders gut.",
+        th: "พูดตรง ๆ ตัวฉันเองก็ทำอาหารไม่ค่อยเก่ง", next: "wirt_warten" },
+    ],
+  },
+  wirt_warten: {
+    speaker: "wirt",
+    de: "So, bitte schön, frisch aus der Küche! Lassen Sie es sich schmecken. Und, wie schmeckt es Ihnen?",
+    th: "เอ้า เชิญเลย ร้อน ๆ จากครัว! ทานให้อร่อยนะ เป็นไง รสชาติถูกปากไหม?",
+    options: [
+      { de: "Einfach köstlich! Das ist das beste Essen, das ich in Berlin gegessen habe.",
+        th: "อร่อยสุด ๆ! เป็นอาหารที่ดีที่สุดที่เคยกินในเบอร์ลินเลย", next: "wirt_nachtisch", add: 1 },
+      { de: "Sehr lecker, aber für meinen Geschmack ein bisschen zu salzig.",
+        th: "อร่อยมาก แต่สำหรับฉันเค็มไปนิดหน่อย", next: "wirt_salz" },
+      { de: "Wirklich gut! Kochen Sie eigentlich jeden Tag ganz allein?",
+        th: "อร่อยจริง ๆ! ว่าแต่คุณลุงทำอาหารคนเดียวทุกวันเลยเหรอ?", next: "wirt_nachtisch", add: 1 },
+    ],
+  },
+  wirt_salz: {
+    speaker: "wirt",
+    de: "Zu salzig? Oh je, das tut mir leid! Soll ich Ihnen schnell etwas anderes bringen?",
+    th: "เค็มไปเหรอ? ตายแล้ว ขอโทษนะ! ให้ลุงรีบเอาอย่างอื่นมาเปลี่ยนให้ไหม?",
+    options: [
+      { de: "Nein, nein, alles gut. Es schmeckt trotzdem sehr lecker.",
+        th: "ไม่เป็นไร ไม่ต้อง ยังไงก็อร่อยมาก", next: "wirt_nachtisch", add: 1 },
+      { de: "Vielleicht nur ein Glas Wasser dazu, dann passt das schon.",
+        th: "ขอแค่น้ำเปล่าสักแก้ว แค่นั้นก็พอแล้ว", next: "wirt_nachtisch" },
+      { de: "Ja, bitte. Ich hätte wirklich lieber ein anderes Gericht.",
+        th: "ใช่ ขอเปลี่ยนเป็นจานอื่นจริง ๆ ดีกว่า", next: "wirt_rechnung", add: -1 },
+    ],
+  },
+  wirt_nachtisch: {
+    speaker: "wirt",
+    de: "Das freut mich! Haben Sie noch Platz für einen Nachtisch? Heute gibt es hausgemachten Apfelstrudel mit Vanillesoße.",
+    th: "ดีใจจัง! ยังมีที่ว่างสำหรับของหวานไหม? วันนี้มีสตรูเดิลแอปเปิลทำเองราดซอสวานิลลา",
+    options: [
+      { de: "Für Apfelstrudel ist immer Platz! Sehr gern.",
+        th: "สตรูเดิลแอปเปิลมีที่ว่างเสมอ! เอาเลย", next: "wirt_strudel", add: 1 },
+      { de: "Ich bin leider total satt. Nur noch einen Kaffee, bitte.",
+        th: "เสียดาย อิ่มมากแล้ว ขอแค่กาแฟแก้วเดียว", next: "wirt_rechnung" },
+      { de: "Nur wenn Sie mir verraten, ob der auch nach Erikas Rezept ist!",
+        th: "ได้ แต่คุณลุงต้องบอกก่อนว่าใช้สูตรของเอริกาด้วยหรือเปล่า!", next: "wirt_strudel", add: 1 },
+    ],
+  },
+  wirt_strudel: {
+    speaker: "wirt",
+    de: "Bitte schön! Sagen Sie mal, Sie sind doch nicht von hier. Was hat Sie eigentlich nach Berlin verschlagen?",
+    th: "เชิญเลย! ว่าแต่ เธอไม่ใช่คนที่นี่ใช่ไหม อะไรพาเธอมาเบอร์ลินล่ะ?",
+    options: [
+      { de: "Ich mache hier eine Ausbildung zur Pflegefachkraft und lerne fleißig Deutsch.",
+        th: "ฉันมาฝึกอาชีพเป็นพยาบาลที่นี่ และตั้งใจเรียนภาษาเยอรมันอยู่", next: "wirt_rechnung", add: 1 },
+      { de: "Ich arbeite in einer IT-Firma und wohne erst seit ein paar Monaten hier.",
+        th: "ฉันทำงานบริษัทไอที และเพิ่งย้ายมาอยู่ได้ไม่กี่เดือน", next: "wirt_rechnung" },
+      { de: "Die Liebe, ehrlich gesagt! Aber das ist eine lange Geschichte.",
+        th: "ความรักน่ะสิ พูดตรง ๆ! แต่เป็นเรื่องยาวเลย", next: "wirt_rechnung", add: 1 },
+    ],
+  },
+  wirt_rechnung: {
+    speaker: "wirt",
+    de: "So, darf es noch etwas sein, oder möchten Sie zahlen? Zusammen macht das dreiundzwanzig Euro fünfzig.",
+    th: "เอาล่ะ จะรับอะไรเพิ่มไหม หรือจะเช็กบิลเลย? ทั้งหมดยี่สิบสามยูโรห้าสิบเซ็นต์",
+    options: [
+      { de: "Machen Sie fünfundzwanzig, stimmt so. Es war wirklich wunderbar!",
+        th: "คิดยี่สิบห้าเลย ไม่ต้องทอน อร่อยมากจริง ๆ!", next: "wirt_end", add: 1 },
+      { de: "Kann ich hier auch mit Karte bezahlen?",
+        th: "จ่ายด้วยบัตรได้ไหม?", next: "wirt_bar" },
+      { de: "Dreiundzwanzig fünfzig, bitte sehr. Hier ist das Geld.",
+        th: "ยี่สิบสามห้าสิบ นี่เงินครับ/ค่ะ", next: "wirt_end" },
+    ],
+  },
+  wirt_bar: {
+    speaker: "wirt",
+    de: "Mit Karte? Tut mir leid, bei uns nur bar, wie früher. Aber gleich um die Ecke ist ein Geldautomat.",
+    th: "บัตรเหรอ? ขอโทษนะ ร้านเรารับแต่เงินสด แบบสมัยก่อน แต่ตรงหัวมุมมีตู้กดเงินอยู่",
+    options: [
+      { de: "Kein Problem, ich bin in fünf Minuten wieder zurück!",
+        th: "ไม่มีปัญหา เดี๋ยวห้านาทีกลับมา!", next: "wirt_end" },
+      { de: "Oh nein, ich habe nur zehn Euro dabei. Was machen wir denn jetzt?",
+        th: "ตายแล้ว มีเงินติดตัวแค่สิบยูโร ทำยังไงดี?", next: "wirt_pleite" },
+      { de: "Ach, warten Sie, ich habe doch noch Bargeld im Portemonnaie.",
+        th: "อ้อ เดี๋ยวนะ ในกระเป๋าสตางค์ยังมีเงินสดอยู่", next: "wirt_end" },
+    ],
+  },
+  // จุดตัดสินฉากจบตามคะแนนความเป็นมิตร
+  wirt_pleite: {
+    route: (v) => (v.nett >= 4 ? "end_anschreiben" : "end_abwasch"),
+    targets: ["end_anschreiben", "end_abwasch"],
+  },
+  wirt_end: {
+    route: (v) => (v.nett >= 7 ? "end_stammgast" : v.nett >= 2 ? "end_satt" : "end_touri"),
+    targets: ["end_stammgast", "end_satt", "end_touri"],
+  },
+  end_stammgast: { scene: "gasthaus", ending: { id: "stammgast", emoji: "🍺", title: "ลูกค้าประจำคนใหม่ของ Zur Linde (ฉากจบที่ดีที่สุด)",
+    text: "คุณบาวเออร์ประทับใจมาก พาคุณลงไปดูห้องหมักเบียร์ แล้วบอกว่าโต๊ะริมหน้าต่างเป็นของคุณทุกคืนวันศุกร์ เอริกาก็อยากเจอคุณด้วย คุณได้ร้านประจำและเพื่อนใหม่ในเบอร์ลินแล้ว!" } },
+  end_satt: { scene: "gasthaus", ending: { id: "satt", emoji: "😋", title: "อิ่มท้อง อิ่มใจ",
+    text: "อาหารอร่อย บรรยากาศอบอุ่น และได้คุยภาษาเยอรมันเพียบ คุณลุงโบกมือลาที่ประตูแล้วตะโกนว่า \"Bis bald!\" ครั้งหน้าลองชวนคุยมากขึ้น อาจได้เป็นลูกค้าประจำ" } },
+  end_touri: { scene: "gasthaus", ending: { id: "touri", emoji: "🧾", title: "กินเสร็จแล้วก็กลับ",
+    text: "อาหารดีมาก แต่บทสนทนาสั้นและห้วนไปหน่อย คุณลุงเลยดูแลคุณเหมือนนักท่องเที่ยวทั่วไป ครั้งหน้าลองสุภาพและคุยเล่นกับเจ้าของร้านดูนะ" } },
+  end_mitnehmen: { scene: "gasthaus", ending: { id: "mitnehmen", emoji: "🥡", title: "ซุปกูลาชใส่โหลกลับบ้าน",
+    text: "ร้านดั้งเดิมไม่มีกล่องใส่อาหาร คุณลุงเลยเทซุปใส่โหลแก้วให้ แล้วบอกว่า \"เอาโหลมาคืนด้วยนะ!\" อย่างน้อยคุณก็มีเหตุผลต้องกลับมาอีก" } },
+  end_anschreiben: { scene: "gasthaus", ending: { id: "anschreiben", emoji: "📒", title: "ติดไว้ก่อน แบบคนกันเอง",
+    text: "คุณลุงหัวเราะแล้วเขียนชื่อคุณลงในสมุดเล่มเก่า \"จ่ายครั้งหน้าก็ได้ คนดี ๆ ลุงดูออก\" ความไว้ใจแบบเบอร์ลินดั้งเดิมที่หาได้ยาก!" } },
+  end_abwasch: { scene: "gasthaus", ending: { id: "abwasch", emoji: "🧽", title: "ล้างจานแลกค่าอาหาร",
+    text: "เงินไม่พอ คุณลุงยื่นผ้ากันเปื้อนให้ด้วยรอยยิ้ม คุณล้างจานอยู่ครึ่งชั่วโมง แต่ได้เรียนศัพท์ในครัวภาษาเยอรมันเพียบ ครั้งหน้าพกเงินสดมาด้วยนะ!" } },
+});
+
+// =====================================================================
 //  รายการสถานการณ์ (หน้าเลือกเรื่อง)
 // =====================================================================
 const SCENARIOS = [
@@ -1138,4 +1441,6 @@ const SCENARIOS = [
     endings: ["formular", "buergeramt", "termin", "freundschaft", "telefon", "lastschrift", "wg_teilen", "bussgeld", "mahnung"] },
   { id: "opa", emoji: "🧓", title: "Nach dem Weg fragen", th: "ถามทางคุณลุงแถวบ้าน", start: "opa_start",
     endings: ["opa_freund", "kuchen", "flohmarkt", "tram", "spaeti", "kurz"] },
+  { id: "gasthaus", emoji: "🍽️", title: "Im Gasthaus", th: "สั่งอาหารกับเจ้าของร้าน", start: "wirt_start",
+    endings: ["stammgast", "satt", "anschreiben", "mitnehmen", "abwasch", "touri"] },
 ];

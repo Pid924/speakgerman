@@ -58,6 +58,19 @@ const ART = (() => {
          <path d="M60 330 L66 420 M180 330 L174 420" stroke="#095c6b" stroke-width="4"/>
          <g stroke="#3bc9db" stroke-width="5" opacity=".6"><line x1="40" y1="380" x2="200" y2="380"/><line x1="36" y1="396" x2="204" y2="396"/></g>
          <rect x="150" y="340" width="26" height="34" rx="3" fill="#fff"/><rect x="155" y="346" width="16" height="12" fill="#adb5bd"/><path d="M163 340 L163 318" stroke="#e03131" stroke-width="3"/>`;
+      case "wirt":
+        return `<path d="${TORSO}" fill="#f1f3f5"/>
+         ${o.fat ? `<ellipse cx="120" cy="414" rx="150" ry="72" fill="#f1f3f5"/>` : ""}
+         <path d="M${o.fat ? 52 : 70} 304 L${o.fat ? 64 : 84} 420 M${o.fat ? 188 : 170} 304 L${o.fat ? 176 : 156} 420" stroke="#2b8a3e" stroke-width="12"/>
+         <path d="M100 298 L120 316 L140 298 L136 308 L120 322 L104 308Z" fill="#dee2e6"/>
+         <path d="M102 310 L120 319 L102 328Z M138 310 L120 319 L138 328Z" fill="#c92a2a"/><circle cx="120" cy="319" r="4.5" fill="#a61e1e"/>
+         <path d="${o.fat ? "M-6 420 C-10 380 46 356 120 354 C194 356 250 380 246 420Z" : "M50 420 C48 380 80 360 120 358 C160 360 192 380 190 420Z"}" fill="#fffaf0" stroke="#e9dccb" stroke-width="3"/>
+         <path d="${o.fat ? "M-14 368 Q120 344 254 368" : "M40 368 Q120 350 200 368"}" stroke="#e9dccb" stroke-width="6" fill="none"/>
+         <text x="96" y="404" text-anchor="middle" font-family="'Fredoka',sans-serif" font-weight="700" font-size="13" fill="#2b8a3e">Zur Linde</text>
+         <rect x="152" y="380" width="36" height="32" rx="4" fill="#e9dccb"/>
+         <rect x="158" y="366" width="24" height="28" fill="#fff" stroke="#adb5bd" stroke-width="2"/>
+         ${[374, 380, 386].map((y) => `<line x1="162" y1="${y}" x2="178" y2="${y}" stroke="#74c0fc" stroke-width="2"/>`).join("")}
+         <rect x="184" y="350" width="5" height="40" rx="2" fill="#fab005" transform="rotate(14 186 370)"/>`;
       default: // apron
         return `<path d="${TORSO}" fill="${o.shirt}"/>
          <path d="M80 420 L86 340 Q120 352 154 340 L160 420Z" fill="#f8f1e7"/>
@@ -101,7 +114,9 @@ const ART = (() => {
          <g stroke="#6c757d" stroke-width="2" opacity=".7">${[110, 122, 134, 146].map((y) => `<path d="M62 ${y + 14} Q120 ${y - 6} 182 ${y + 14}" fill="none"/>`).join("")}</g>
          <path d="M52 158 Q120 150 194 156 Q204 170 186 174 Q120 166 58 172 Q44 168 52 158Z" fill="#6c757d"/>
          <circle cx="122" cy="98" r="5" fill="#6c757d"/>` : "";
-    const mustache = o.mustache
+    const mustache = o.mustache === "big"
+      ? `<path d="M86 218 Q100 204 120 216 Q140 204 154 218 Q166 214 170 200 Q174 226 150 230 Q134 232 120 224 Q106 232 90 230 Q66 226 70 200 Q74 214 86 218Z" fill="${o.hair}"/>`
+      : o.mustache
       ? `<path d="M98 220 Q110 210 120 218 Q130 210 142 220 Q132 230 120 224 Q108 230 98 220Z" fill="${o.hair}"/>` : "";
     const beard = o.beard
       ? `<path d="M64 200 C66 250 92 262 120 262 C148 262 174 250 176 200 C170 230 150 246 120 246 C90 246 70 230 64 200Z" fill="${o.hair}" opacity=".9"/>
@@ -161,6 +176,8 @@ const ART = (() => {
       hairStyle: "curly", outfit: "sweater" }),
     opa: character({ id: "opa", skin: "#f9d6c1", skinShade: "#e5b49a", hair: "#f1f3f5", hairDark: "#dee2e6", brow: "#ced4da",
       hairStyle: "bald", outfit: "vest", fat: true, flatcap: true, mustache: true, bushy: true, wrinkles: true }),
+    wirt: character({ id: "wirt", skin: "#f6c6ad", skinShade: "#e0a487", hair: "#adb5bd", hairDark: "#868e96", brow: "#868e96",
+      hairStyle: "bald", outfit: "wirt", fat: true, mustache: "big", bushy: true, wrinkles: true }),
     max: character({ id: "max", skin: "#f8d9bf", skinShade: "#e2b593", hair: "#f2c14e", hairDark: "#c9952a",
       hairStyle: "short", outfit: "flannel", glasses: "#495057", beard: true }),
     chef: character({ id: "chef", skin: "#e0b088", skinShade: "#c48f66", hair: "#212529", hairDark: "#111",
@@ -592,6 +609,73 @@ const ART = (() => {
           <path class="tail" d="M2 34 Q-20 18 -14 6" stroke="#8d4b1f" stroke-width="7" fill="none" stroke-linecap="round"/>
           <rect x="84" y="36" width="20" height="6" rx="3" fill="#e03131"/>
         </g>
+      `),
+    },
+
+    gasthaus: {
+      sky: "#5c3a21",
+      bg: svg(`
+        <rect width="800" height="600" fill="#7a4a2a"/>
+        <g stroke="#5c3a21" stroke-width="4" opacity=".6">${Array.from({ length: 14 }, (_, i) => `<line x1="${i * 60}" y1="0" x2="${i * 60}" y2="300"/>`).join("")}</g>
+        <rect y="0" width="800" height="26" fill="#4a2c17"/>
+        <g fill="#4a2c17">${[120, 400, 680].map((x) => `<rect x="${x - 6}" y="26" width="12" height="10"/>`).join("")}</g>
+        <rect y="296" width="800" height="12" fill="#4a2c17"/>
+        <rect y="308" width="800" height="170" fill="#8b5a3c"/>
+        <g stroke="#6f4520" stroke-width="3" opacity=".7">${Array.from({ length: 20 }, (_, i) => `<rect x="${i * 40 + 6}" y="320" width="28" height="140" rx="4" fill="none"/>`).join("")}</g>
+        <!-- หน้าต่างยามเย็น -->
+        <g transform="translate(40 70)">
+          <rect width="170" height="200" rx="6" fill="#364fc7"/>
+          <rect x="10" y="10" width="150" height="180" fill="#4263eb"/>
+          <circle class="glow" cx="120" cy="60" r="16" fill="#ffe066"/>
+          <g fill="#1c2a6b">${[[14, 120, 40, 70], [60, 100, 50, 90], [116, 130, 40, 60]].map(([x, y, w, h]) => `<rect x="${x}" y="${y}" width="${w}" height="${h}"/>`).join("")}</g>
+          <g fill="#ffd43b">${[[24, 136], [72, 116], [92, 140], [124, 146]].map(([x, y]) => `<rect class="twinkle t${x % 3}" x="${x}" y="${y}" width="8" height="10"/>`).join("")}</g>
+          <path d="M85 10 L85 190 M10 100 L160 100" stroke="#6f4520" stroke-width="8"/>
+          <path d="M0 0 Q40 60 10 210 L-14 210 L-14 0Z M170 0 Q130 60 160 210 L184 210 L184 0Z" fill="#c92a2a"/>
+          <g fill="#fff" opacity=".35">${[0, 1, 2, 3].map((i) => `<rect x="${-10 + i * 6}" y="0" width="2" height="210"/>`).join("")}</g>
+        </g>
+        <!-- กระดานดำเมนูวันนี้ -->
+        <g transform="translate(270 60)">
+          <rect width="250" height="190" rx="8" fill="#8b5a3c"/><rect x="10" y="10" width="230" height="170" fill="#2b2f2a"/>
+          <text x="125" y="44" text-anchor="middle" font-family="'Fredoka',sans-serif" font-weight="700" font-size="24" fill="#ffe066">Heute</text>
+          ${[["Schweinshaxe", "18,90"], ["Käsespätzle", "13,50"], ["Kön. Klopse", "15,80"], ["Apfelstrudel", "6,50"]].map(([n, pr], i) => `<text x="28" y="${80 + i * 26}" font-family="sans-serif" font-size="16" fill="#f1f3f5">${n}</text><text x="222" y="${80 + i * 26}" text-anchor="end" font-family="sans-serif" font-size="16" fill="#ffd8a8">${pr}</text>`).join("")}
+        </g>
+        <!-- เขากวาง -->
+        <g transform="translate(400 18)" stroke="#f1e3c8" stroke-width="7" fill="none" stroke-linecap="round">
+          <path d="M-20 30 Q-60 10 -70 -10 M-46 18 L-54 -8 M-60 12 L-78 6"/><path d="M20 30 Q60 10 70 -10 M46 18 L54 -8 M60 12 L78 6"/>
+          <ellipse cx="0" cy="34" rx="24" ry="14" fill="#6f4520" stroke="none"/>
+        </g>
+        <!-- บาร์ + ก๊อกเบียร์ + แก้วเบียร์ -->
+        <g transform="translate(560 100)">
+          <rect width="240" height="12" fill="#4a2c17"/><rect y="70" width="240" height="12" fill="#4a2c17"/>
+          ${[20, 64, 108, 152, 196].map((x) => `<g transform="translate(${x} 22)"><path d="M0 0 L26 0 L24 46 L2 46Z" fill="#e9ecef" stroke="#adb5bd" stroke-width="2"/><path d="M26 10 q12 2 8 22 q-4 4 -8 2" stroke="#adb5bd" stroke-width="4" fill="none"/></g>`).join("")}
+          ${[20, 70, 120, 170].map((x) => `<g transform="translate(${x} 96)"><rect width="30" height="44" rx="3" fill="#2b8a3e" opacity=".8"/><rect x="6" y="-8" width="18" height="10" rx="3" fill="#e9ecef"/></g>`).join("")}
+          <rect x="0" y="190" width="240" height="20" rx="4" fill="#5c3a21"/>
+          <g transform="translate(40 150)">${[0, 34, 68].map((x) => `<rect x="${x}" y="0" width="8" height="40" fill="#adb5bd"/><path d="M${x - 6} 0 h20 v-10 h-20Z" fill="#c92a2a"/>`).join("")}</g>
+        </g>
+        <!-- โคมไฟห้อย -->
+        ${[170, 640].map((x) => `<g transform="translate(${x} 26)"><g class="lamp"><line x1="0" y1="0" x2="0" y2="40" stroke="#212529" stroke-width="3"/><path d="M-30 70 Q0 30 30 70Z" fill="#2b8a3e"/><ellipse class="pulse" cx="0" cy="84" rx="40" ry="20" fill="#fff3bf" opacity=".45"/><circle cx="0" cy="72" r="8" fill="#ffe066"/></g></g>`).join("")}
+        <rect y="478" width="800" height="122" fill="#6f4520"/>
+        <g opacity=".3" stroke="#4a2c17" stroke-width="3">${Array.from({ length: 10 }, (_, i) => `<line x1="0" y1="${490 + i * 12}" x2="800" y2="${490 + i * 12}"/>`).join("")}</g>
+      `),
+      fg: svg(`
+        <!-- โต๊ะผ้าลายตาราง -->
+        <path d="M-20 552 L820 552 L840 600 L-40 600Z" fill="#fff"/>
+        <g fill="#e03131" opacity=".85">${Array.from({ length: 3 }, (_, r) => Array.from({ length: 22 }, (_, i) => (i + r) % 2 ? "" : `<rect x="${i * 40 - 30}" y="${552 + r * 16}" width="40" height="16"/>`).join("")).join("")}</g>
+        <!-- แก้วเบียร์ -->
+        <g transform="translate(640 462)">
+          <path d="M0 0 L60 0 L56 96 L4 96Z" fill="#e8590c" opacity=".9"/>
+          <path d="M0 0 L60 0 L56 96 L4 96Z" fill="none" stroke="#fff" stroke-width="3" opacity=".7"/>
+          <path d="M60 18 q26 4 22 34 q-4 22 -22 22" stroke="#fff" stroke-width="7" fill="none" opacity=".7"/>
+          <g fill="#fff"><circle cx="10" cy="0" r="12"/><circle cx="28" cy="-6" r="14"/><circle cx="48" cy="-2" r="12"/></g>
+          <g class="bubbles" fill="#fff" opacity=".6"><circle cx="20" cy="50" r="3"/><circle cx="36" cy="70" r="2.5"/><circle cx="28" cy="30" r="2"/></g>
+        </g>
+        <!-- เพรทเซล -->
+        <g transform="translate(90 504)" fill="none" stroke="#a0522d" stroke-width="14" stroke-linecap="round">
+          <path d="M10 46 C-10 10 40 -6 50 24 C60 -6 110 10 90 46 C80 66 30 66 50 24 C70 66 20 66 10 46"/>
+          <g fill="#fff" stroke="none">${[[20, 20], [52, 10], [84, 20], [40, 50], [70, 52]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.5"/>`).join("")}</g>
+        </g>
+        <!-- เทียน -->
+        <g transform="translate(250 500)"><rect x="-8" y="10" width="16" height="44" fill="#fff4e6"/><path class="flicker" d="M0 -14 Q10 0 0 10 Q-10 0 0 -14Z" fill="#ffa94d"/></g>
       `),
     },
   };
