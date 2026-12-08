@@ -24,9 +24,15 @@
         <li>คำตอบที่เลือกจะพาไปสู่<b>ฉากจบที่ต่างกัน</b></li>
       </ol>
       <p id="support-note" class="note"></p>
+      <div class="lang-row">
+        <span id="lbl-lang">ภาษาคำแปล:</span>
+        <button class="lang-btn" data-lang="th">🇹🇭 ไทย</button>
+        <button class="lang-btn" data-lang="en">🇬🇧 English</button>
+        <button class="lang-btn" data-lang="nl">🇳🇱 Nederlands</button>
+      </div>
       <div class="opts">
-        <label class="toggle"><input type="checkbox" id="opt-showth" checked /> แสดงคำแปลไทย</label>
-        <label class="toggle"><input type="checkbox" id="opt-slow" /> ตัวละครพูดช้าลง</label>
+        <label class="toggle"><input type="checkbox" id="opt-showth" checked /><span id="lbl-showth"> แสดงคำแปล</span></label>
+        <label class="toggle"><input type="checkbox" id="opt-slow" /><span id="lbl-slow"> ตัวละครพูดช้าลง</span></label>
       </div>
       <div class="pick-label">เลือกสถานการณ์:</div>
       <div id="scenario-list" class="scenario-list"></div>
@@ -88,6 +94,7 @@
   </section>
 
   <script src="story.js"></script>
+  <script src="i18n.js"></script>
   <script src="art.js"></script>
   <script src="game.js"></script>
 </body>

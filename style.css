@@ -240,3 +240,7 @@ body.hide-th .dlg-th, body.hide-th .opt-th { display: none; }
 .npc-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 3; background: #000; }
 .stage.has-video .char-layer, .stage.has-video #fg { visibility: hidden; }
 .video-badge { display: inline-block; background: #7048e8; color: #fff; border-radius: 999px; padding: 2px 10px; font-size: 12px; font-weight: 700; margin-bottom: 6px; }
+
+.lang-row { display: flex; gap: 6px; justify-content: center; align-items: center; flex-wrap: wrap; margin: 6px 0 8px; font-size: 14px; }
+.lang-btn { font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; border: 2px solid #ecd9c6; background: #fff; border-radius: 999px; padding: 3px 10px; }
+.lang-btn.on { border-color: var(--accent); background: #ffe8d6; color: var(--accent-dark); }

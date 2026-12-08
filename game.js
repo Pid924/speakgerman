@@ -7,6 +7,56 @@
 
   const $ = (id) => document.getElementById(id);
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  // ======================= ภาษาคำแปล (ไทย / English / Nederlands) =======================
+  let lang = "th";
+  try { lang = localStorage.getItem("nib_lang") || ""; } catch (e) {}
+  if (!LANGS[lang]) {
+    const nav = (navigator.language || "").toLowerCase();
+    lang = nav.startsWith("th") ? "th" : nav.startsWith("nl") ? "nl" : nav.startsWith("en") ? "en" : "th";
+  }
+  function t(key, vars) {
+    let s = (UI[lang] && UI[lang][key]) || UI.th[key];
+    if (vars) Object.keys(vars).forEach((k) => { s = s.split("{" + k + "}").join(vars[k]); });
+    return s;
+  }
+  function trLine(id) { return lang === "th" ? STORY[id].th : TR[lang][id][0]; }
+  function trOpt(id, i) { return lang === "th" ? STORY[id].options[i].th : TR[lang][id][i + 1]; }
+  function trEnd(id) {
+    const e = STORY[id].ending;
+    return lang === "th" ? { title: e.title, text: e.text } : { title: TR[lang][id][0], text: TR[lang][id][1] };
+  }
+  function trRole(sp) { return lang === "th" ? CHARACTERS[sp].role : META[lang].roles[sp]; }
+  function trScn(s) { return lang === "th" ? s.th : META[lang].scenarios[s.id]; }
+  const endNodeId = (endingId) => Object.keys(STORY).find((k) => STORY[k].ending && STORY[k].ending.id === endingId);
+
+  function applyStaticTexts() {
+    document.documentElement.lang = lang;
+    const q = (sel) => document.querySelector(sel);
+    q(".subtitle").textContent = t("subtitle", { n: SCENARIOS.length });
+    q(".howto").innerHTML = t("howto").map((x) => `<li>${x}</li>`).join("");
+    q("#lbl-lang").textContent = t("lang");
+    q("#lbl-showth").textContent = " " + t("showTr");
+    q("#lbl-slow").textContent = " " + t("slow");
+    q(".pick-label").textContent = t("pick");
+    q(".answer-label").textContent = t("answerLabel");
+    $("type-input").placeholder = t("typePh");
+    $("btn-type").textContent = t("send");
+    $("btn-show-type").textContent = t("showType");
+    q(".end-label").textContent = t("endLabel");
+    $("btn-retry").textContent = t("retry");
+    $("btn-again").textContent = t("other");
+    $("btn-replay").title = t("replay");
+    if (!state.listening) $("mic-hint").textContent = t("micIdle");
+    $("support-note").textContent = SR ? "" : t("noSR");
+    document.querySelectorAll(".lang-btn").forEach((b) => b.classList.toggle("on", b.dataset.lang === lang));
+  }
+  function setLang(l) {
+    lang = l;
+    try { localStorage.setItem("nib_lang", l); } catch (e) {}
+    applyStaticTexts();
+    renderScenarios();
+  }
   const canSpeak = "speechSynthesis" in window;
 
   const state = {
@@ -209,9 +259,9 @@
 
     setSpeaker(node.speaker);
     const ch = CHARACTERS[node.speaker];
-    $("nametag").innerHTML = `${ch.name}<small>${ch.role}</small>`;
+    $("nametag").innerHTML = `${ch.name}<small>${trRole(node.speaker)}</small>`;
     $("dlg-de").textContent = node.de;
-    $("dlg-th").textContent = node.th;
+    $("dlg-th").textContent = trLine(id);
     $("dialog").classList.remove("me");
     renderOptions(node.options, null);
     setFeedback("", "");
@@ -249,12 +299,12 @@
       if (canSpeak) {
         const b = document.createElement("button");
         b.className = "mini";
-        b.title = "ฟังตัวอย่าง";
+        b.title = t("sample");
         b.textContent = "🔈";
         b.onclick = (e) => { e.stopPropagation(); speak(o.de, { rate: 0.8, talk: false }); };
         de.appendChild(b);
       }
-      el.querySelector(".opt-th").textContent = o.th;
+      el.querySelector(".opt-th").textContent = trOpt(state.nodeId, i);
       box.appendChild(el);
     });
   }
@@ -272,7 +322,7 @@
     candidates = candidates.filter(Boolean);
     if (!candidates.length) {
       state.fails++;
-      setFeedback("ไม่ได้ยินเสียงเลย ลองกด 🎤 แล้วพูดใหม่อีกครั้งนะ", "bad");
+      setFeedback(t("noSound"), "bad");
       afterFail();
       return;
     }
@@ -288,11 +338,11 @@
       state.stats.lines++;
       state.stats.scoreSum += Math.min(1, top.score);
       renderOptions(node.options, { ...m, chosen: m.best });
-      setFeedback(`✅ เยี่ยม! อ่านครบ (${top.total - top.missing}/${top.total} คำ)`, "ok");
+      setFeedback(t("ok", { a: top.total - top.missing, b: top.total }), "ok");
       $("dialog").classList.add("me");
-      $("nametag").textContent = "Du · คุณ";
+      $("nametag").textContent = t("you");
       $("dlg-de").textContent = opt.de;
-      $("dlg-th").textContent = opt.th;
+      $("dlg-th").textContent = trOpt(state.nodeId, m.best);
       $("char").classList.add("happy");
       setTimeout(() => $("char").classList.remove("happy"), 1100);
       setTimeout(() => goTo(opt.next), 1900);
@@ -300,11 +350,11 @@
       state.fails++;
       renderOptions(node.options, { ...m, chosen: null });
       if (complete) {
-        setFeedback(`🤔 ฟังดูคล้ายทั้งสองแบบ อ่านแค่แบบเดียวให้ครบประโยคนะ`, "bad");
+        setFeedback(t("both"), "bad");
       } else if (top.score < 0.3) {
-        setFeedback(`❌ ได้ยินว่า “${heard}” ยังไม่ตรงกับคำตอบไหนเลย ลองใหม่อีกครั้ง`, "bad");
+        setFeedback(t("noMatch", { h: heard }), "bad");
       } else {
-        setFeedback(`❌ ยังอ่านไม่ครบ ขาดอีก ${top.missing} คำ (คำสีแดง) ต้องอ่านให้ครบถึงจะไปต่อได้`, "bad");
+        setFeedback(t("missing", { n: top.missing }), "bad");
       }
       afterFail();
     }
@@ -338,11 +388,11 @@
     state.listening = on;
     $("btn-mic").classList.toggle("listening", on);
     $("btn-mic").querySelector(".mic-icon").textContent = on ? "⏹" : "🎤";
-    $("mic-hint").textContent = on ? "กำลังฟัง... อ่านจบแล้วกด ⏹ เพื่อส่ง" : "กด 🎤 แล้วเริ่มพูด";
+    $("mic-hint").textContent = on ? t("micOn") : t("micIdle");
   }
   function showLive() {
-    const t = micText();
-    setFeedback(t ? "🎧 " + t : "🎧 กำลังฟัง... อ่านคำตอบที่เลือกได้เลย", "");
+    const said = micText();
+    setFeedback(said ? "🎧 " + said : t("listening"), "");
   }
 
   function openRecognizer() {
@@ -355,12 +405,12 @@
     rec.onerror = (e) => {
       if (!mic) return;
       if (e.error === "not-allowed" || e.error === "service-not-allowed") {
-        mic.fatal = "⚠️ ยังไม่ได้อนุญาตให้ใช้ไมค์ กรุณากดอนุญาตในเบราว์เซอร์ หรือพิมพ์แทนได้";
+        mic.fatal = t("micDenied");
         $("type-box").classList.remove("hidden");
       } else if (e.error === "network") {
-        mic.fatal = "⚠️ ระบบฟังเสียงต้องใช้อินเทอร์เน็ต ลองใหม่อีกครั้ง";
+        mic.fatal = t("micNet");
       } else if (e.error === "audio-capture") {
-        mic.fatal = "⚠️ ไม่พบไมโครโฟน";
+        mic.fatal = t("micNone");
       }
       // no-speech / aborted: ไม่ต้องทำอะไร ให้ onend เริ่มฟังใหม่
     };
@@ -390,7 +440,7 @@
     if (mic) {
       // กดครั้งที่สอง = หยุดแล้วส่งคำตอบ
       mic.stopping = true;
-      $("mic-hint").textContent = "กำลังตรวจ...";
+      $("mic-hint").textContent = t("checking");
       try { rec.stop(); } catch (e) { const t = micText(); endMic(); evaluate(t ? [t] : []); }
       return;
     }
@@ -418,9 +468,9 @@
     const icons = scn.endings.map((id) => {
       const n = Object.values(STORY).find((x) => x.ending && x.ending.id === id);
       const has = got.includes(id);
-      return `<span class="${has ? "" : "locked"}" title="${has ? n.ending.title : "???"}">${n.ending.emoji}</span>`;
+      return `<span class="${has ? "" : "locked"}" title="${has ? trEnd(endNodeId(id)).title : "???"}">${n.ending.emoji}</span>`;
     }).join("");
-    el.innerHTML = got.length ? `ฉากจบที่ปลดล็อกแล้ว ${got.length}/${scn.endings.length}<div class="icons">${icons}</div>` : "";
+    el.innerHTML = got.length ? `${t("unlocked", { a: got.length, b: scn.endings.length })}<div class="icons">${icons}</div>` : "";
   }
 
   function showEnding(node) {
@@ -432,11 +482,12 @@
       speak("Ende. Danke fürs Spielen!", { talk: false });
       $("end-bg").innerHTML = ART.SCENES[node.scene || state.scene].bg;
       $("end-emoji").textContent = e.emoji;
-      $("end-title").textContent = e.title;
-      $("end-text").textContent = e.text;
+      const te = trEnd(state.nodeId);
+      $("end-title").textContent = te.title;
+      $("end-text").textContent = te.text;
       const s = state.stats;
       const acc = s.lines ? Math.round((s.scoreSum / s.lines) * 100) : 0;
-      $("end-stats").innerHTML = `<div><b>${s.lines}</b>ประโยคที่พูด</div><div><b>${acc}%</b>ความแม่นยำ</div><div><b>${s.tries}</b>ครั้งที่ลอง</div>`;
+      $("end-stats").innerHTML = `<div><b>${s.lines}</b>${t("stLines")}</div><div><b>${acc}%</b>${t("stAcc")}</div><div><b>${s.tries}</b>${t("stTries")}</div>`;
       renderCollected($("end-collected"), state.scenario);
       showScreen("end-screen");
     }, 400);
@@ -451,7 +502,7 @@
       const n = s.endings.filter((id) => got.includes(id)).length;
       const b = document.createElement("button");
       b.className = "scn";
-      b.innerHTML = `<div class="e">${s.emoji}</div><div class="t">${s.title}</div><div class="s">${s.th}</div><div class="p">ฉากจบ ${n}/${s.endings.length}</div>`;
+      b.innerHTML = `<div class="e">${s.emoji}</div><div class="t">${s.title}</div><div class="s">${trScn(s)}</div><div class="p">${t("endingsN", { a: n, b: s.endings.length })}</div>`;
       b.onclick = () => startGame(s);
       box.appendChild(b);
     });
@@ -499,9 +550,8 @@
   // หน้าแรก: ฉากคาเฟ่ + ลีนา
   $("title-bg").innerHTML = ART.SCENES.cafe.bg;
   $("title-char").innerHTML = ART.CHAR_SVG.lena;
-  if (!SR) {
-    $("support-note").textContent = "⚠️ เบราว์เซอร์นี้ฟังเสียงพูดไม่ได้ แนะนำ Chrome (Android) หรือ Safari (iPhone) ตอนนี้พิมพ์คำตอบแทนได้";
-  }
+  document.querySelectorAll(".lang-btn").forEach((b) => { b.onclick = () => setLang(b.dataset.lang); });
+  applyStaticTexts();
   renderScenarios();
 
   window.__game = { scoreSpeech, matchOption, evaluate, goTo, state };
