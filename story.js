@@ -15,7 +15,7 @@ const CHARACTERS = {
   chef: { name: "Herr Yilmaz", role: "ผู้จัดการฝ่ายบุคคล", gender: "m" },
   jonas: { name: "Jonas", role: "เพื่อนร่วมงาน", gender: "m" },
   max: { name: "Max", role: "เพื่อนชาวเยอรมัน", gender: "m" },
-  opa: { name: "Herr Schulze", role: "คุณลุงแถวบ้าน", gender: "m" },
+  opa: { name: "Herr Schulze", role: "คุณลุงแถวบ้าน", gender: "m", old: true },
   wirt: { name: "Herr Bauer", role: "เจ้าของร้านอาหาร", gender: "m" },
 };
 

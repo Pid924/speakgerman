@@ -89,7 +89,7 @@
   function setTalking(on) {
     $("char").classList.toggle("talking", on);
   }
-  function speak(text, { rate, talk = true, gender } = {}) {
+  function speak(text, { rate, talk = true, gender, old } = {}) {
     clearTimeout(talkTimer);
     const r = rate || ($("opt-slow").checked ? 0.75 : 0.95);
     // เผื่อ TTS ไม่ทำงาน ให้ปากขยับตามความยาวประโยค
@@ -108,8 +108,9 @@
       if (voice && MALE_RE.test(voice.name)) pitch = 1.3;
     }
     if (voice) u.voice = voice;
-    u.pitch = pitch;
-    u.rate = r;
+    // ตัวละครสูงวัย: เสียงทุ้มต่ำและพูดช้าลงอีก
+    u.pitch = old ? Math.max(0.1, pitch * 0.7) : pitch;
+    u.rate = old ? r * 0.85 : r;
     if (talk) {
       u.onstart = () => { clearTimeout(talkTimer); setTalking(true); talkTimer = setTimeout(() => setTalking(false), fallbackMs + 4000); };
       u.onend = u.onerror = () => { clearTimeout(talkTimer); setTalking(false); };
@@ -274,7 +275,7 @@
     $("btn-mic").disabled = false;
     const clip = clipFor(id);
     if (clip) { stopSpeaking(); playClip(clip); }
-    else { hideClip(); setTimeout(() => speak(node.de, { gender: CHARACTERS[node.speaker].gender }), 350); }
+    else { hideClip(); setTimeout(() => speak(node.de, { gender: CHARACTERS[node.speaker].gender, old: CHARACTERS[node.speaker].old }), 350); }
   }
 
   function renderOptions(options, match) {
@@ -544,7 +545,7 @@
     if (!state.node) return;
     const clip = clipFor(state.nodeId);
     if (clip) playClip(clip);
-    else speak(state.node.de, { gender: CHARACTERS[state.node.speaker].gender });
+    else speak(state.node.de, { gender: CHARACTERS[state.node.speaker].gender, old: CHARACTERS[state.node.speaker].old });
   };
   $("btn-show-type").onclick = () => { $("type-box").classList.remove("hidden"); $("type-input").focus(); };
   $("btn-type").onclick = submitTyped;
