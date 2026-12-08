@@ -118,7 +118,10 @@ const ART = (() => {
       ? `<path d="M86 218 Q100 204 120 216 Q140 204 154 218 Q166 214 170 200 Q174 226 150 230 Q134 232 120 224 Q106 232 90 230 Q66 226 70 200 Q74 214 86 218Z" fill="${o.hair}"/>`
       : o.mustache
       ? `<path d="M98 220 Q110 210 120 218 Q130 210 142 220 Q132 230 120 224 Q108 230 98 220Z" fill="${o.hair}"/>` : "";
-    const beard = o.beard
+    const beard = o.beard && o.fat
+      ? `<path d="M56 196 C54 262 90 290 120 290 C150 290 186 262 184 196 C176 236 154 250 120 250 C86 250 64 236 56 196Z" fill="${o.hair}"/>
+         <g fill="${o.hairDark}" opacity=".6">${[[84, 262], [104, 274], [136, 274], [156, 262], [120, 280]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3"/>`).join("")}</g>`
+      : o.beard
       ? `<path d="M64 200 C66 250 92 262 120 262 C148 262 174 250 176 200 C170 230 150 246 120 246 C90 246 70 230 64 200Z" fill="${o.hair}" opacity=".9"/>
          <path d="M100 222 Q120 212 140 222 Q120 230 100 222Z" fill="${o.hair}"/>` : "";
     return `
@@ -175,7 +178,7 @@ const ART = (() => {
     jonas: character({ id: "jonas", skin: "#f3cfb0", skinShade: "#dcae8a", hair: "#8d5524", hairDark: "#5e3816",
       hairStyle: "curly", outfit: "sweater" }),
     opa: character({ id: "opa", skin: "#f9d6c1", skinShade: "#e5b49a", hair: "#f1f3f5", hairDark: "#dee2e6", brow: "#ced4da",
-      hairStyle: "bald", outfit: "vest", fat: true, flatcap: true, mustache: true, bushy: true, wrinkles: true }),
+      hairStyle: "bald", outfit: "vest", fat: true, flatcap: true, mustache: true, beard: true, bushy: true, wrinkles: true }),
     wirt: character({ id: "wirt", skin: "#f6c6ad", skinShade: "#e0a487", hair: "#adb5bd", hairDark: "#868e96", brow: "#868e96",
       hairStyle: "bald", outfit: "wirt", fat: true, mustache: "big", bushy: true, wrinkles: true }),
     max: character({ id: "max", skin: "#f8d9bf", skinShade: "#e2b593", hair: "#f2c14e", hairDark: "#c9952a",
