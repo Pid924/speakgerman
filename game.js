@@ -148,20 +148,42 @@
     return t.length >= 8 ? d <= 2 : t.length >= 4 ? d <= 1 : false;
   }
   // score 0..1 และ marks ต่อคำที่แสดงบนจอ
+  // รองรับคำที่เขียนติดกันแต่อ่านแยก (Apfelschorle → "apfel schorle")
+  // และคำที่เขียนแยกแต่ระบบฟังได้เป็นคำเดียว (zu Fuß → "zufuss") ถ้าเป็นคำที่อยู่ติดกัน
   function scoreSpeech(target, heard) {
     const tokens = target.split(/\s+/).map(words);
+    const flat = [], owner = [];
+    tokens.forEach((pieces, ti) => pieces.forEach((w) => { flat.push(w); owner.push(ti); }));
     const hw = words(heard);
     const used = new Array(hw.length).fill(false);
-    let hit = 0, total = 0;
-    const marks = tokens.map((pieces) => {
-      let all = true;
-      pieces.forEach((t) => {
-        total++;
-        const i = hw.findIndex((h, k) => !used[k] && close(t, h));
-        if (i >= 0) { used[i] = true; hit++; } else all = false;
-      });
-      return all;
-    });
+    const got = new Array(flat.length).fill(false);
+    const free = (k, n) => k + n <= hw.length && used.slice(k, k + n).every((u) => !u);
+    for (let j = 0; j < flat.length; j++) {
+      if (got[j]) continue;
+      const t = flat[j];
+      // 1) ตรงกันคำต่อคำ
+      let i = hw.findIndex((h, k) => !used[k] && close(t, h));
+      if (i >= 0) { used[i] = got[j] = true; continue; }
+      // 2) คำเป้าหมาย 2-3 คำติดกัน ถูกฟังเป็นคำเดียว
+      let done = false;
+      for (let n = 2; n <= 3 && !done && j + n <= flat.length; n++) {
+        const joined = flat.slice(j, j + n).join("");
+        i = hw.findIndex((h, k) => !used[k] && close(joined, h));
+        if (i >= 0) { used[i] = true; for (let q = j; q < j + n; q++) got[q] = true; done = true; }
+      }
+      if (done) continue;
+      // 3) คำเป้าหมายคำเดียว ถูกอ่านแยกเป็น 2-3 คำที่อยู่ติดกัน
+      for (let n = 2; n <= 3 && !done; n++) {
+        for (let k = 0; k + n <= hw.length; k++) {
+          if (!free(k, n) || !close(t, hw.slice(k, k + n).join(""))) continue;
+          for (let q = k; q < k + n; q++) used[q] = true;
+          got[j] = done = true;
+          break;
+        }
+      }
+    }
+    const total = flat.length, hit = got.filter(Boolean).length;
+    const marks = tokens.map((_, ti) => flat.every((_, j) => owner[j] !== ti || got[j]));
     const recall = hit / Math.max(total, 1);
     // ลงโทษถ้าพูดคำเกินมาเยอะ (เช่น อ่านทั้งสองตัวเลือก)
     const precision = hw.length ? used.filter(Boolean).length / hw.length : 0;
