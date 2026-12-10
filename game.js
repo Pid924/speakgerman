@@ -89,13 +89,19 @@
   function setTalking(on) {
     $("char").classList.toggle("talking", on);
   }
-  function speak(text, { rate, talk = true, gender, old } = {}) {
+  let speakToken = 0;
+  function speak(text, { rate, talk = true, gender, old, onDone } = {}) {
     clearTimeout(talkTimer);
+    const token = ++speakToken;
+    let finished = false;
+    const done = () => { if (finished || token !== speakToken) return; finished = true; if (onDone) onDone(); };
     const r = rate || ($("opt-slow").checked ? 0.75 : 0.95);
     // เผื่อ TTS ไม่ทำงาน ให้ปากขยับตามความยาวประโยค
     const fallbackMs = Math.min(9000, 600 + text.length * 65 / r);
     if (talk) { setTalking(true); talkTimer = setTimeout(() => setTalking(false), fallbackMs); }
-    if (!canSpeak) return;
+    if (!canSpeak) { setTimeout(done, fallbackMs); return; }
+    // กันเคส TTS ไม่ส่ง onend กลับมา (บางเครื่อง)
+    setTimeout(done, fallbackMs * 1.6 + 3000);
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
     u.lang = "de-DE";
@@ -113,11 +119,14 @@
     u.rate = old ? r * 0.85 : r;
     if (talk) {
       u.onstart = () => { clearTimeout(talkTimer); setTalking(true); talkTimer = setTimeout(() => setTalking(false), fallbackMs + 4000); };
-      u.onend = u.onerror = () => { clearTimeout(talkTimer); setTalking(false); };
+      u.onend = u.onerror = () => { clearTimeout(talkTimer); setTalking(false); done(); };
+    } else {
+      u.onend = u.onerror = done;
     }
     speechSynthesis.speak(u);
   }
   function stopSpeaking() {
+    speakToken++;
     if (canSpeak) speechSynthesis.cancel();
     clearTimeout(talkTimer);
     setTalking(false);
@@ -192,6 +201,8 @@
     const charScore = Math.max(0, 1 - lev(tj, hj) / Math.max(tj.length, hj.length, 1));
     return { score: Math.max(wordScore, charScore), marks, missing: total - hit, total };
   }
+  // เวลาพูดตอบ: เริ่ม 15 วินาที พูดไม่ครบได้เพิ่มครั้งละ 5 วินาที สูงสุด 30 วินาที
+  const LIMIT_START = 15, LIMIT_STEP = 5, LIMIT_MAX = 30, RETRY_PAUSE = 1800;
   // จำนวนคำที่ยอมให้ระบบฟังพลาดได้ (ประโยคยาว 10 คำขึ้นไป พลาดได้ 1 คำ)
   const allowedMiss = (total) => Math.floor(total / 10);
   // หาว่าผู้เล่นพูดตัวเลือกไหน
@@ -224,7 +235,7 @@
   }
   probeClips();
   function clipFor(id) { return VM && clips[id] ? VM.base + clips[id] : null; }
-  function playClip(src) {
+  function playClip(src, onDone) {
     let v = $("npc-video");
     if (!v) {
       v = document.createElement("video");
@@ -237,6 +248,7 @@
     }
     if (!v.src.endsWith(src)) v.src = src;
     v.currentTime = 0;
+    v.onended = onDone || null;
     v.classList.remove("hidden");
     $("stage").classList.add("has-video");
     v.play().catch(() => { v.muted = true; v.play().catch(() => {}); });
@@ -295,9 +307,20 @@
     $("type-box").classList.toggle("hidden", !!SR);
     state.busy = false;
     $("btn-mic").disabled = false;
+    state.limit = LIMIT_START;
+    state.silent = 0;
+    sayLine();
+  }
+  // ตัวละครพูดประโยคของโหนดปัจจุบัน แล้วเริ่มฟังผู้เล่นอัตโนมัติ
+  function sayLine() {
+    const id = state.nodeId, node = state.node;
+    endMic();
+    const listenAfter = () => setTimeout(() => {
+      if (state.nodeId === id && !state.busy && !mic && $("game-screen").classList.contains("active")) startListening();
+    }, 300);
     const clip = clipFor(id);
-    if (clip) { stopSpeaking(); playClip(clip); }
-    else { hideClip(); setTimeout(() => speak(node.de, { gender: CHARACTERS[node.speaker].gender, old: CHARACTERS[node.speaker].old }), 350); }
+    if (clip) { stopSpeaking(); playClip(clip, listenAfter); }
+    else { hideClip(); setTimeout(() => { if (state.nodeId === id) speak(node.de, { gender: CHARACTERS[node.speaker].gender, old: CHARACTERS[node.speaker].old, onDone: listenAfter }); }, 350); }
   }
 
   function renderOptions(options, match) {
@@ -326,7 +349,7 @@
         b.className = "mini";
         b.title = t("sample");
         b.textContent = "🔈";
-        b.onclick = (e) => { e.stopPropagation(); speak(o.de, { rate: 0.8, talk: false }); };
+        b.onclick = (e) => { e.stopPropagation(); endMic(); speak(o.de, { rate: 0.8, talk: false }); };
         de.appendChild(b);
       }
       el.querySelector(".opt-th").textContent = trOpt(state.nodeId, i);
@@ -349,7 +372,7 @@
       state.fails++;
       setFeedback(t("noSound"), "bad");
       afterFail();
-      return;
+      return false;
     }
     const m = matchOption(candidates, node.options);
     const top = m.results[m.best], second = m.results[m.second];
@@ -372,6 +395,7 @@
       $("char").classList.add("happy");
       setTimeout(() => $("char").classList.remove("happy"), 1100);
       setTimeout(() => goTo(opt.next), 1900);
+      return true;
     } else {
       state.fails++;
       renderOptions(node.options, { ...m, chosen: null });
@@ -383,6 +407,7 @@
         setFeedback(t("missing", { n: top.missing }), "bad");
       }
       afterFail();
+      return false;
     }
   }
   function afterFail() {
@@ -390,8 +415,8 @@
   }
 
   // ======================= ไมโครโฟน =======================
-  // กด 🎤 ครั้งแรก = เริ่มฟัง ฟังต่อเนื่องไปเรื่อย ๆ จนกว่าผู้เล่นจะกด ⏹ เอง
-  // (ถ้าเบราว์เซอร์หยุดฟังเองเพราะเงียบนาน ระบบจะเริ่มฟังใหม่ให้อัตโนมัติ)
+  // ตัวละครพูดจบ → เริ่มฟังเองพร้อมนับถอยหลัง ตรวจคำตอบสดระหว่างพูด พูดครบเมื่อไหร่ไปต่อทันที
+  // หมดเวลาแล้วยังไม่ครบ → พูดใหม่ในหน้าเดิม เวลาเพิ่ม +5 วิ (สูงสุด 30 วิ) · กด ⏹ = ตรวจทันที
   let rec = null;
   let mic = null; // { done: [], session: "", stopping: false, fatal: false }
 
@@ -415,6 +440,7 @@
     $("btn-mic").classList.toggle("listening", on);
     $("btn-mic").querySelector(".mic-icon").textContent = on ? "⏹" : "🎤";
     $("mic-hint").textContent = on ? t("micOn") : t("micIdle");
+    $("mic-timer").classList.toggle("hidden", !on);
   }
   function showLive() {
     const said = micText();
@@ -427,7 +453,7 @@
     rec.interimResults = true;
     rec.continuous = true;
     rec.maxAlternatives = 1;
-    rec.onresult = (e) => { if (mic) { mic.session = joinSegments(e.results); showLive(); } };
+    rec.onresult = (e) => { if (mic) { mic.session = joinSegments(e.results); showLive(); liveCheck(); } };
     rec.onerror = (e) => {
       if (!mic) return;
       if (e.error === "not-allowed" || e.error === "service-not-allowed") {
@@ -464,12 +490,46 @@
     if (!mic) return;
     clearTimeout(mic.stopTimer);
     const text = micText();
+    const id = state.nodeId;
     endMic();
-    evaluate(text ? [text] : []);
+    if (evaluate(text ? [text] : [])) return;
+    // พูดไม่ครบ: ให้พูดใหม่ในหน้าเดิม และให้เวลาเพิ่มอีก 5 วินาที (สูงสุด 30 วินาที)
+    state.limit = Math.min(LIMIT_MAX, state.limit + LIMIT_STEP);
+    state.silent = text ? 0 : state.silent + 1;
+    // ถ้าไม่ได้ยินเสียงเลย 2 รอบติด ให้หยุดรอจนกว่าผู้เล่นจะกด 🎤 เอง (ไม่เปิดไมค์ค้างไว้)
+    if (state.silent >= 2) return;
+    setTimeout(() => {
+      if (state.nodeId === id && !state.busy && !mic && $("game-screen").classList.contains("active")) startListening(true);
+    }, RETRY_PAUSE);
+  }
+  // ตรวจระหว่างพูด: ถ้าพูดครบแล้วไปหน้าถัดไปทันที
+  function liveCheck() {
+    if (!mic || mic.stopping || state.busy) return;
+    const said = micText();
+    if (!said) return;
+    const m = matchOption([said], state.node.options);
+    const top = m.results[m.best], second = m.results[m.second];
+    if (top.missing <= allowedMiss(top.total) && top.score - second.score >= MARGIN) {
+      mic.stopping = true;
+      finishMic();
+    }
+  }
+  // นับถอยหลัง
+  function startTimer() {
+    mic.deadline = Date.now() + state.limit * 1000;
+    const tick = () => {
+      if (!mic || mic.stopping) return;
+      const left = Math.max(0, mic.deadline - Date.now());
+      $("mic-timer").style.setProperty("--p", (left / (state.limit * 1000)).toFixed(3));
+      $("mic-hint").textContent = t("timeLeft", { s: Math.ceil(left / 1000), n: state.limit });
+      if (left <= 0) { mic.stopping = true; finishMic(); }
+    };
+    tick();
+    mic.tick = setInterval(tick, 200);
   }
 
   function endMic() {
-    if (mic) clearTimeout(mic.stopTimer);
+    if (mic) { clearTimeout(mic.stopTimer); clearInterval(mic.tick); }
     mic = null;
     if (rec) { rec.onstart = rec.onend = rec.onresult = rec.onerror = null; try { rec.abort(); } catch (e) {} }
     rec = null;
@@ -477,7 +537,8 @@
   }
   const stopListening = endMic;
 
-  function startListening() {
+  function startListening(retry) {
+    retry = retry === true;
     if (state.busy) return;
     if (!SR) { $("type-box").classList.remove("hidden"); $("type-input").focus(); return; }
     if (mic) {
@@ -493,10 +554,12 @@
     }
     stopSpeaking();
     const v = $("npc-video"); if (v) v.pause();
-    renderOptions(state.node.options, null);
-    mic = { done: [], session: "", stopping: false, fatal: null, restarts: 0, active: false, stopTimer: null };
+    // รอบที่พูดใหม่: คงคำที่ขาด (สีแดง) ไว้ให้เห็น
+    if (!retry) renderOptions(state.node.options, null);
+    mic = { done: [], session: "", stopping: false, fatal: null, restarts: 0, active: false, stopTimer: null, tick: null };
     setMicUI(true);
-    showLive();
+    if (!retry) showLive();
+    startTimer();
     openRecognizer();
     try { rec.start(); } catch (e) { endMic(); }
   }
@@ -587,8 +650,8 @@
   $("btn-replay").onclick = () => {
     if (!state.node) return;
     const clip = clipFor(state.nodeId);
-    if (clip) playClip(clip);
-    else speak(state.node.de, { gender: CHARACTERS[state.node.speaker].gender, old: CHARACTERS[state.node.speaker].old });
+    if (state.busy) return;
+    sayLine();
   };
   $("btn-show-type").onclick = () => { $("type-box").classList.remove("hidden"); $("type-input").focus(); };
   $("btn-type").onclick = submitTyped;
