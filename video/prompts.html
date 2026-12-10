@@ -23,6 +23,7 @@
   .status { font-size: 13px; font-weight: 700; }
   .ok { color: #2b8a3e; } .no { color: #c92a2a; }
   .progress { font-weight: 700; }
+  .thumb { width: 100%; max-height: 220px; object-fit: cover; border-radius: 10px; margin-top: 8px; display: block; }
   details summary { cursor: pointer; color: #7a6a5c; font-size: 14px; margin-top: 6px; }
 </style>
 </head>
@@ -37,6 +38,7 @@
   <li>รอ 1-2 นาที เกมเวอร์ชันวิดีโอจะใช้คลิปนั้นเองอัตโนมัติ และหน้านี้จะขึ้น ✅ ให้ประโยคที่มีคลิปแล้ว</li>
 </ol>
 <p class="progress" id="progress"></p>
+<div id="covers"></div>
 <div id="chars"></div>
 <div id="list"></div>
 
@@ -95,6 +97,46 @@ function copyBtn(text) {
   b.onclick = () => navigator.clipboard.writeText(text).then(() => { b.textContent = "✅ คัดลอกแล้ว"; b.classList.add("copied"); setTimeout(() => { b.textContent = "📋 คัดลอกคำสั่ง"; b.classList.remove("copied"); }, 1500); });
   return b;
 }
+
+// รูปหน้าปก (ตรวจไฟล์ .jpg .jpeg .png .webp ในโฟลเดอร์ clips เหมือนคลิป)
+function findCover(name) {
+  const exts = ["jpg", "jpeg", "png", "webp"];
+  const tryExt = (i) => i >= exts.length ? Promise.resolve(null) :
+    fetch("clips/" + name + "." + exts[i], { method: "HEAD", cache: "no-cache" })
+      .then((r) => (r.ok ? "clips/" + name + "." + exts[i] : tryExt(i + 1))).catch(() => null);
+  return tryExt(0);
+}
+const STYLE = "Warm, cinematic, slightly illustrated game cover art style, soft golden light, rich colours. No text, no letters, no logos, no watermark.";
+const COVERS = [{
+  file: "cover", label: "หน้าแรกของเกม (ภาพพื้นหลังหน้าเลือกเรื่อง)",
+  prompt: `Wide 16:9 cover image for a German language learning game set in Berlin. A lively Berlin street scene at golden hour with the TV tower in the distance, a yellow tram, cafés and old Altbau buildings, friendly locals chatting. ${STYLE}`,
+}].concat(SCENARIOS.map((sc) => {
+  const n = STORY[sc.start];
+  return { file: "cover_" + sc.id, label: `${sc.emoji} ${sc.title} · ${sc.th}`,
+    prompt: `Landscape 4:3 cover image for a story in a German conversation game. Show ${LOOKS[n.speaker]}, smiling and talking to the viewer, in ${PLACES[SCN_OF[sc.start]] || "Berlin"}. Keep the character's face clearly visible in the upper half of the picture. ${STYLE}` };
+}));
+const cov = document.getElementById("covers");
+cov.innerHTML = `<h2>🖼️ รูปหน้าปก</h2><p class="who">สร้างด้วย Gemini (สร้างรูปภาพ) ตั้งชื่อไฟล์ตามชื่อสีส้ม ใช้นามสกุล .jpg .png หรือ .webp ก็ได้ แล้วอัปโหลดใน<a href="https://github.com/Pid924/speakgerman/upload/main/video/clips" target="_blank">โฟลเดอร์ video/clips</a> ที่เดียวกับคลิป พอเกมเจอไฟล์ จะแสดงรูปนั้นที่หน้าเลือกเรื่องทันที</p><p class="progress" id="cover-progress"></p>`;
+let cDone = 0;
+const cProg = () => (document.getElementById("cover-progress").textContent = `มีรูปหน้าปกแล้ว ${cDone}/${COVERS.length} รูป`);
+COVERS.forEach((cv) => {
+  const c = document.createElement("div");
+  c.className = "card";
+  c.innerHTML = `<div class="row"><span class="file">${cv.file}.jpg</span><span class="who"></span><span class="status"></span></div><details><summary>ดูคำสั่งเต็ม</summary><pre></pre></details>`;
+  c.querySelector(".who").textContent = cv.label;
+  c.querySelector("pre").textContent = cv.prompt;
+  c.querySelector(".row").appendChild(copyBtn(cv.prompt));
+  cov.appendChild(c);
+  findCover(cv.file).then((url) => {
+    const st = c.querySelector(".status");
+    if (url) {
+      cDone++; st.textContent = "✅ มีรูปแล้ว"; st.className = "status ok";
+      const img = document.createElement("img"); img.className = "thumb"; img.src = url; c.appendChild(img);
+    } else { st.textContent = "ยังไม่มีรูป"; st.className = "status no"; }
+    cProg();
+  });
+});
+cProg();
 
 // รูปตัวละคร
 const chars = document.getElementById("chars");

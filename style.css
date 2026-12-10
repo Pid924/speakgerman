@@ -258,3 +258,11 @@ body.hide-th .dlg-th, body.hide-th .opt-th { display: none; }
 .mic-timer { width: min(260px, 70%); height: 6px; border-radius: 99px; background: #ecd9c6; margin: 8px auto 0; overflow: hidden; }
 .mic-timer i { display: block; height: 100%; width: calc(var(--p, 1) * 100%); background: var(--accent); transition: width .2s linear; }
 .mic-timer.hidden { display: none; }
+/* รูปหน้าปกที่อัปโหลดเอง */
+.cover-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.title-char.hidden { display: none !important; }
+.scn.has-cover { position: relative; overflow: hidden; background-size: cover; background-position: center; min-height: 118px; color: #fff; border-color: transparent; display: flex; flex-direction: column; justify-content: flex-end; }
+.scn.has-cover::before { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(20,14,8,.85) 0%, rgba(20,14,8,.35) 55%, rgba(20,14,8,0) 100%); }
+.scn.has-cover > * { position: relative; }
+.scn.has-cover .s { color: #f1e3c8; }
+.scn.has-cover .p { color: #ffd8a8; }

@@ -234,6 +234,33 @@
         .catch(() => { clips[id] = null; })));
   }
   probeClips();
+  // ======================= รูปหน้าปก =======================
+  // อัปโหลดไฟล์ cover.jpg (หน้าแรก) และ cover_<เรื่อง>.jpg (การ์ดเลือกเรื่อง) ไว้ในโฟลเดอร์ video/clips
+  // รองรับ .jpg .jpeg .png .webp ถ้ามีไฟล์ เกมจะแสดงรูปนั้นแทนภาพวาดเอง
+  const COVER_BASE = VM ? VM.base : "video/clips/";
+  const covers = {};
+  function findCover(name) {
+    const exts = ["jpg", "jpeg", "png", "webp"];
+    const tryExt = (i) => i >= exts.length ? Promise.resolve(null) :
+      fetch(COVER_BASE + name + "." + exts[i], { method: "HEAD", cache: "no-cache" })
+        .then((r) => (r.ok ? COVER_BASE + name + "." + exts[i] : tryExt(i + 1)))
+        .catch(() => null);
+    return tryExt(0);
+  }
+  function probeCovers() {
+    const names = ["cover"].concat(SCENARIOS.map((sc) => "cover_" + sc.id));
+    names.forEach((n) => findCover(n).then((url) => {
+      if (!url) return;
+      covers[n] = url;
+      if (n === "cover") applyTitleCover();
+      else renderScenarios();
+    }));
+  }
+  function applyTitleCover() {
+    if (!covers.cover) return;
+    $("title-bg").innerHTML = `<img class="cover-img" src="${covers.cover}" alt="">`;
+    $("title-char").classList.add("hidden");
+  }
   function clipFor(id) { return VM && clips[id] ? VM.base + clips[id] : null; }
   function playClip(src, onDone) {
     let v = $("npc-video");
@@ -612,6 +639,8 @@
       const n = s.endings.filter((id) => got.includes(id)).length;
       const b = document.createElement("button");
       b.className = "scn";
+      const cv = covers["cover_" + s.id];
+      if (cv) { b.classList.add("has-cover"); b.style.backgroundImage = `url("${cv}")`; }
       b.innerHTML = `<div class="e">${s.emoji}</div><div class="t">${s.title}</div><div class="s">${trScn(s)}</div><div class="p">${t("endingsN", { a: n, b: s.endings.length })}</div>`;
       b.onclick = () => startGame(s);
       box.appendChild(b);
@@ -664,6 +693,7 @@
   document.querySelectorAll(".lang-btn").forEach((b) => { b.onclick = () => setLang(b.dataset.lang); });
   applyStaticTexts();
   renderScenarios();
+  probeCovers();
 
   window.__game = { scoreSpeech, matchOption, evaluate, goTo, state };
 })();

@@ -15,7 +15,7 @@ const UI = {
     subtitle: "เกมฝึกพูดภาษาเยอรมัน ระดับ B1 · {n} สถานการณ์",
     howto: [
       "ตัวละครจะพูดภาษาเยอรมันกับคุณ แต่ละบทมีคำตอบให้ <b>2 แบบ</b>",
-      "กด <b>🎤</b> แล้วอ่านแบบที่อยากตอบให้<b>ครบทุกคำ</b> อ่านจบแล้วกด <b>⏹</b> เพื่อส่ง",
+      "ไมค์จะเปิดเอง อ่านแบบที่อยากตอบให้<b>ครบทุกคำ</b> ภายในเวลาที่กำหนด พูดครบแล้วไปต่อเอง",
       "คำตอบที่เลือกจะพาไปสู่<b>ฉากจบที่ต่างกัน</b>",
     ],
     lang: "ภาษาคำแปล:",
@@ -53,7 +53,7 @@ const UI = {
     subtitle: "German speaking practice game · B1 · {n} scenarios",
     howto: [
       "A character speaks German to you. Each turn offers <b>2 answers</b>",
-      "Tap <b>🎤</b> and read the answer you choose — <b>every word</b>. Then tap <b>⏹</b> to send",
+      "The mic opens by itself. Read the answer you choose — <b>every word</b> — before time runs out, and the game moves on",
       "Your choices lead to <b>different endings</b>",
     ],
     lang: "Translation:",
@@ -91,7 +91,7 @@ const UI = {
     subtitle: "Duits spreken oefenen · niveau B1 · {n} situaties",
     howto: [
       "Een personage praat Duits met je. Elke beurt heeft <b>2 antwoorden</b>",
-      "Tik op <b>🎤</b> en lees het gekozen antwoord voor — <b>elk woord</b>. Tik daarna op <b>⏹</b>",
+      "De microfoon gaat vanzelf aan. Lees het gekozen antwoord voor — <b>elk woord</b> — voordat de tijd om is, dan ga je vanzelf verder",
       "Je keuzes leiden tot <b>verschillende eindes</b>",
     ],
     lang: "Vertaling:",
