@@ -300,3 +300,5 @@ body.hide-th .dlg-th, body.hide-th .opt-th { display: none; }
   .opt .letter { flex-basis: 24px; height: 24px; font-size: 14px; }
   .opt-de { font-size: 15px; line-height: 1.35; }
 }
+.mode-row { text-align: center; margin: 2px 0 4px; }
+.mode-btn { display: inline-block; font-size: 13px; font-weight: 700; text-decoration: none; color: var(--accent-dark); background: #ffe8d6; border: 2px solid #ffc9a3; border-radius: 999px; padding: 3px 12px; }

@@ -47,6 +47,7 @@
     $("btn-retry").textContent = t("retry");
     $("btn-again").textContent = t("other");
     $("btn-replay").title = t("replay");
+    $("mode-btn").textContent = t($("mode-btn").dataset.key);
     $("dlg-more").dataset.show = t("tapText");
     $("dlg-more").dataset.hide = t("tapHide");
     if (!state.listening) $("mic-hint").textContent = t("micIdle", { n: state.limit || 15 });
@@ -715,7 +716,7 @@
   $("opt-showth").onchange = () => document.body.classList.toggle("hide-th", !$("opt-showth").checked);
 
   // เลขเวอร์ชัน (แก้พร้อมกับ ?v= ใน index.html และ video/index.html ทุกครั้งที่อัปเดต)
-  const VERSION = "2.0";
+  const VERSION = "2.1";
   const VERSION_DATE = "11 Dec 2026";
   $("version").textContent = `v${VERSION} · ${VERSION_DATE}${VM ? " · 🎬" : ""}`;
   // หน้าแรก: ฉากคาเฟ่ + ลีนา
