@@ -129,7 +129,8 @@
   }
   function stopSpeaking() {
     speakToken++;
-    if (canSpeak) speechSynthesis.cancel();
+    // iPhone: เรียก cancel ตอนไม่ได้พูดอยู่ อาจทำให้ไมค์รอบถัดไปเปิดไม่ติด
+    if (canSpeak && (speechSynthesis.speaking || speechSynthesis.pending)) speechSynthesis.cancel();
     clearTimeout(talkTimer);
     setTalking(false);
   }
@@ -379,6 +380,13 @@
         b.onclick = (e) => { e.stopPropagation(); endMic(); speak(o.de, { rate: 0.8, talk: false }); };
         de.appendChild(b);
       }
+      // มือถือ: คำแปลซ่อนไว้ แตะ 🌐 (หรือแตะการ์ด) เพื่อดู
+      const tb = document.createElement("button");
+      tb.className = "mini tr-btn";
+      tb.title = t("showTr");
+      tb.textContent = "🌐";
+      de.appendChild(tb);
+      el.onclick = (e) => { if (!e.target.closest(".mini:not(.tr-btn)")) el.classList.toggle("show-th"); };
       el.querySelector(".opt-th").textContent = trOpt(state.nodeId, i);
       box.appendChild(el);
     });
@@ -445,6 +453,7 @@
   // ตัวละครพูดจบ → เริ่มฟังเองพร้อมนับถอยหลัง ตรวจคำตอบสดระหว่างพูด พูดครบเมื่อไหร่ไปต่อทันที
   // หมดเวลาแล้วยังไม่ครบ → พูดใหม่ในหน้าเดิม เวลาเพิ่ม +5 วิ (สูงสุด 30 วิ) · กด ⏹ = ตรวจทันที
   let rec = null;
+  const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   let dying = null; // ตัวฟังเสียงรอบก่อนที่กำลังปิด
   let mic = null; // { done: [], session: "", stopping: false, fatal: false }
 
@@ -492,6 +501,7 @@
       } else if (e.error === "audio-capture") {
         mic.fatal = t("micNone");
       }
+      else if (e.error !== "no-speech" && e.error !== "aborted") mic.lastErr = e.error;
       // no-speech / aborted: ไม่ต้องทำอะไร ให้ onend เริ่มฟังใหม่
     };
     rec.onstart = () => { if (mic) mic.active = true; };
@@ -501,6 +511,8 @@
       if (mic.session) { mic.done.push(mic.session); mic.session = ""; }
       if (mic.fatal) { const msg = mic.fatal; endMic(); setFeedback(msg, "bad"); return; }
       if (mic.stopping) { finishMic(); return; }
+      // iPhone: เปิดไมค์ใหม่เองโดยไม่ได้กดไม่ได้ จึงตรวจคำตอบเลย ถ้าไม่ครบให้กด 🎤 อีกครั้ง
+      if (IS_IOS) { finishMic(); return; }
       // ผู้เล่นยังไม่กดหยุด: ฟังต่อ
       mic.restarts++;
       if (mic.restarts > 200) { finishMic(); return; }
@@ -518,8 +530,10 @@
     if (!mic) return;
     clearTimeout(mic.stopTimer);
     const text = micText();
+    const err = mic.lastErr;
     endMic();
     if (evaluate(text ? [text] : [])) return;
+    if (!text && err) setFeedback(t("noSound") + " (" + err + ")", "bad");
     // พูดไม่ครบ: กด 🎤 พูดใหม่ในหน้าเดิม ได้เวลาเพิ่มอีก 5 วินาที (สูงสุด 30 วินาที)
     state.limit = Math.min(LIMIT_MAX, state.limit + LIMIT_STEP);
     setMicUI(false);
@@ -594,7 +608,7 @@
     const m = mic, t0 = Date.now();
     const go = () => {
       if (mic !== m) return;
-      if (dying && Date.now() - t0 < 1000) { setTimeout(go, 80); return; }
+      if (dying && !IS_IOS && Date.now() - t0 < 1000) { setTimeout(go, 80); return; }
       dying = null;
       openRecognizer();
       try { rec.start(); } catch (e) { setTimeout(() => restartRecognizer(1), 300); }
@@ -701,7 +715,7 @@
   $("opt-showth").onchange = () => document.body.classList.toggle("hide-th", !$("opt-showth").checked);
 
   // เลขเวอร์ชัน (แก้พร้อมกับ ?v= ใน index.html และ video/index.html ทุกครั้งที่อัปเดต)
-  const VERSION = "1.9";
+  const VERSION = "2.0";
   const VERSION_DATE = "11 Dec 2026";
   $("version").textContent = `v${VERSION} · ${VERSION_DATE}${VM ? " · 🎬" : ""}`;
   // หน้าแรก: ฉากคาเฟ่ + ลีนา

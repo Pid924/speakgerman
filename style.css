@@ -284,3 +284,19 @@ body.hide-th .dlg-th, body.hide-th .opt-th { display: none; }
   .mic-hint { margin-top: 0; font-size: 12px; text-align: left; line-height: 1.3; }
 }
 .version { text-align: center; font-size: 11px; font-weight: 700; color: var(--muted); letter-spacing: .03em; margin: -4px 0 4px; opacity: .8; }
+/* มือถือ: คำแปลตัวเลือกซ่อนไว้ + ให้เห็นทุกตัวเลือกในจอเดียว */
+.tr-btn { display: none; }
+@media (max-width: 699px) {
+  .tr-btn { display: inline; font-size: 15px; opacity: .75; }
+  body.hide-th .tr-btn { display: none; }
+  .opt-th { display: none; }
+  .opt.show-th .opt-th { display: block; }
+  .opt.show-th .tr-btn { opacity: 1; }
+  .stage { height: 30vh; height: 30dvh; min-height: 170px; }
+  .dialog { margin-top: 16px; padding: 10px 12px 6px; }
+  .answer-label { margin: 8px 2px 4px; font-size: 12px; }
+  .options { gap: 6px; }
+  .opt { padding: 7px 10px; gap: 8px; border-radius: 12px; }
+  .opt .letter { flex-basis: 24px; height: 24px; font-size: 14px; }
+  .opt-de { font-size: 15px; line-height: 1.35; }
+}
