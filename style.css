@@ -266,3 +266,20 @@ body.hide-th .dlg-th, body.hide-th .opt-th { display: none; }
 .scn.has-cover > * { position: relative; }
 .scn.has-cover .s { color: #f1e3c8; }
 .scn.has-cover .p { color: #ffd8a8; }
+/* ไมค์ + กล่องข้อความ (มือถือ) */
+.mic-info { display: flex; flex-direction: column; align-items: center; width: 100%; }
+.dlg-more { display: none; }
+@media (max-width: 699px) {
+  .dialog { cursor: pointer; }
+  .dlg-more { display: block; font-size: 13px; font-weight: 600; color: var(--muted); padding-top: 2px; }
+  .dlg-more::after { content: attr(data-hide); }
+  .dialog.collapsed .dlg-more::after { content: attr(data-show); }
+  .dialog.collapsed .dlg-de, .dialog.collapsed .dlg-th { display: none; }
+  .mic-row { flex-direction: row; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0 12px; padding: 6px 0 4px; }
+  .mic-row .feedback { flex-basis: 100%; margin-bottom: 4px; }
+  .mic { width: 52px; height: 52px; font-size: 22px; box-shadow: 0 4px 0 var(--accent-dark), 0 6px 12px rgba(217,72,15,.3); }
+  .mic.listening { box-shadow: 0 4px 0 #8f1d1d; }
+  .mic-info { width: auto; flex: 0 1 230px; align-items: flex-start; }
+  .mic-timer { width: 100%; margin: 0 0 4px; }
+  .mic-hint { margin-top: 0; font-size: 12px; text-align: left; line-height: 1.3; }
+}

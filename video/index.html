@@ -22,7 +22,7 @@
       <p class="subtitle">เกมฝึกพูดภาษาเยอรมัน ระดับ B1 · 6 สถานการณ์</p>
       <ol class="howto">
         <li>ตัวละครจะพูดภาษาเยอรมันกับคุณ แต่ละบทมีคำตอบให้ <b>2 แบบ</b></li>
-        <li>ไมค์จะเปิดเอง อ่านแบบที่อยากตอบให้<b>ครบทุกคำ</b> ภายในเวลาที่กำหนด พูดครบแล้วไปต่อเอง</li>
+        <li>กด <b>🎤</b> แล้วอ่านแบบที่อยากตอบให้<b>ครบทุกคำ</b> ภายใน 15 วินาที พูดครบแล้วไปต่อเอง ไม่ต้องกดหยุด</li>
         <li>คำตอบที่เลือกจะพาไปสู่<b>ฉากจบที่ต่างกัน</b></li>
       </ol>
       <p id="support-note" class="note"></p>
@@ -54,6 +54,7 @@
     <div class="panel">
       <div id="dialog" class="dialog">
         <div class="nametag" id="nametag"></div>
+        <div class="dlg-more" id="dlg-more"></div>
         <div class="dlg-de"><span id="dlg-de"></span> <button id="btn-replay" class="mini" title="ฟังอีกครั้ง">🔊</button></div>
         <div class="dlg-th" id="dlg-th"></div>
       </div>
@@ -67,8 +68,10 @@
           <span class="mic-icon">🎤</span>
           <span class="mic-ring"></span>
         </button>
-        <div id="mic-timer" class="mic-timer hidden"><i></i></div>
-        <div id="mic-hint" class="mic-hint">กด 🎤 แล้วเริ่มพูด</div>
+        <div class="mic-info">
+          <div id="mic-timer" class="mic-timer hidden"><i></i></div>
+          <div id="mic-hint" class="mic-hint">กด 🎤 แล้วเริ่มพูด</div>
+        </div>
       </div>
 
       <div id="type-box" class="type-box hidden">

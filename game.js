@@ -47,7 +47,9 @@
     $("btn-retry").textContent = t("retry");
     $("btn-again").textContent = t("other");
     $("btn-replay").title = t("replay");
-    if (!state.listening) $("mic-hint").textContent = t("micIdle");
+    $("dlg-more").dataset.show = t("tapText");
+    $("dlg-more").dataset.hide = t("tapHide");
+    if (!state.listening) $("mic-hint").textContent = t("micIdle", { n: state.limit || 15 });
     $("support-note").textContent = SR ? "" : t("noSR");
     document.querySelectorAll(".lang-btn").forEach((b) => b.classList.toggle("on", b.dataset.lang === lang));
   }
@@ -202,7 +204,7 @@
     return { score: Math.max(wordScore, charScore), marks, missing: total - hit, total };
   }
   // เวลาพูดตอบ: เริ่ม 15 วินาที พูดไม่ครบได้เพิ่มครั้งละ 5 วินาที สูงสุด 30 วินาที
-  const LIMIT_START = 15, LIMIT_STEP = 5, LIMIT_MAX = 30, RETRY_PAUSE = 1800;
+  const LIMIT_START = 15, LIMIT_STEP = 5, LIMIT_MAX = 30;
   // จำนวนคำที่ยอมให้ระบบฟังพลาดได้ (ประโยคยาว 10 คำขึ้นไป พลาดได้ 1 คำ)
   const allowedMiss = (total) => Math.floor(total / 10);
   // หาว่าผู้เล่นพูดตัวเลือกไหน
@@ -335,19 +337,17 @@
     state.busy = false;
     $("btn-mic").disabled = false;
     state.limit = LIMIT_START;
-    state.silent = 0;
+    setMicUI(false);
+    $("dialog").classList.add("collapsed");
     sayLine();
   }
-  // ตัวละครพูดประโยคของโหนดปัจจุบัน แล้วเริ่มฟังผู้เล่นอัตโนมัติ
+  // ตัวละครพูดประโยคของโหนดปัจจุบัน (ผู้เล่นกด 🎤 เองเพื่อเริ่มพูด เพราะมือถือหลายรุ่นไม่ยอมเปิดไมค์ถ้าไม่ได้กด)
   function sayLine() {
     const id = state.nodeId, node = state.node;
     endMic();
-    const listenAfter = () => setTimeout(() => {
-      if (state.nodeId === id && !state.busy && !mic && $("game-screen").classList.contains("active")) startListening();
-    }, 300);
     const clip = clipFor(id);
-    if (clip) { stopSpeaking(); playClip(clip, listenAfter); }
-    else { hideClip(); setTimeout(() => { if (state.nodeId === id) speak(node.de, { gender: CHARACTERS[node.speaker].gender, old: CHARACTERS[node.speaker].old, onDone: listenAfter }); }, 350); }
+    if (clip) { stopSpeaking(); playClip(clip); }
+    else { hideClip(); setTimeout(() => { if (state.nodeId === id) speak(node.de, { gender: CHARACTERS[node.speaker].gender, old: CHARACTERS[node.speaker].old }); }, 350); }
   }
 
   function renderOptions(options, match) {
@@ -445,6 +445,7 @@
   // ตัวละครพูดจบ → เริ่มฟังเองพร้อมนับถอยหลัง ตรวจคำตอบสดระหว่างพูด พูดครบเมื่อไหร่ไปต่อทันที
   // หมดเวลาแล้วยังไม่ครบ → พูดใหม่ในหน้าเดิม เวลาเพิ่ม +5 วิ (สูงสุด 30 วิ) · กด ⏹ = ตรวจทันที
   let rec = null;
+  let dying = null; // ตัวฟังเสียงรอบก่อนที่กำลังปิด
   let mic = null; // { done: [], session: "", stopping: false, fatal: false }
 
   function joinSegments(results) {
@@ -466,7 +467,7 @@
     state.listening = on;
     $("btn-mic").classList.toggle("listening", on);
     $("btn-mic").querySelector(".mic-icon").textContent = on ? "⏹" : "🎤";
-    $("mic-hint").textContent = on ? t("micOn") : t("micIdle");
+    $("mic-hint").textContent = on ? t("micOn") : t(state.fails ? "micRetry" : "micIdle", { n: state.limit || LIMIT_START });
     $("mic-timer").classList.toggle("hidden", !on);
   }
   function showLive() {
@@ -517,17 +518,11 @@
     if (!mic) return;
     clearTimeout(mic.stopTimer);
     const text = micText();
-    const id = state.nodeId;
     endMic();
     if (evaluate(text ? [text] : [])) return;
-    // พูดไม่ครบ: ให้พูดใหม่ในหน้าเดิม และให้เวลาเพิ่มอีก 5 วินาที (สูงสุด 30 วินาที)
+    // พูดไม่ครบ: กด 🎤 พูดใหม่ในหน้าเดิม ได้เวลาเพิ่มอีก 5 วินาที (สูงสุด 30 วินาที)
     state.limit = Math.min(LIMIT_MAX, state.limit + LIMIT_STEP);
-    state.silent = text ? 0 : state.silent + 1;
-    // ถ้าไม่ได้ยินเสียงเลย 2 รอบติด ให้หยุดรอจนกว่าผู้เล่นจะกด 🎤 เอง (ไม่เปิดไมค์ค้างไว้)
-    if (state.silent >= 2) return;
-    setTimeout(() => {
-      if (state.nodeId === id && !state.busy && !mic && $("game-screen").classList.contains("active")) startListening(true);
-    }, RETRY_PAUSE);
+    setMicUI(false);
   }
   // ตรวจระหว่างพูด: ถ้าพูดครบแล้วไปหน้าถัดไปทันที
   function liveCheck() {
@@ -558,14 +553,20 @@
   function endMic() {
     if (mic) { clearTimeout(mic.stopTimer); clearInterval(mic.tick); }
     mic = null;
-    if (rec) { rec.onstart = rec.onend = rec.onresult = rec.onerror = null; try { rec.abort(); } catch (e) {} }
+    if (rec) {
+      const old = rec;
+      old.onstart = old.onresult = old.onerror = null;
+      dying = old;
+      old.onend = () => { if (dying === old) dying = null; };
+      setTimeout(() => { if (dying === old) dying = null; }, 1000);
+      try { old.abort(); } catch (e) { dying = null; }
+    }
     rec = null;
     setMicUI(false);
   }
   const stopListening = endMic;
 
-  function startListening(retry) {
-    retry = retry === true;
+  function startListening() {
     if (state.busy) return;
     if (!SR) { $("type-box").classList.remove("hidden"); $("type-input").focus(); return; }
     if (mic) {
@@ -582,13 +583,23 @@
     stopSpeaking();
     const v = $("npc-video"); if (v) v.pause();
     // รอบที่พูดใหม่: คงคำที่ขาด (สีแดง) ไว้ให้เห็น
+    const retry = state.fails > 0;
     if (!retry) renderOptions(state.node.options, null);
     mic = { done: [], session: "", stopping: false, fatal: null, restarts: 0, active: false, stopTimer: null, tick: null };
     setMicUI(true);
     if (!retry) showLive();
     startTimer();
-    openRecognizer();
-    try { rec.start(); } catch (e) { endMic(); }
+    // มือถือ Android: ถ้าตัวฟังเสียงรอบก่อนยังปิดไม่เสร็จ แล้วเริ่มตัวใหม่ทันที ตัวใหม่จะไม่ได้ยินอะไรเลย
+    // จึงรอให้ตัวเก่าปิดสนิทก่อน (สูงสุด 1 วินาที)
+    const m = mic, t0 = Date.now();
+    const go = () => {
+      if (mic !== m) return;
+      if (dying && Date.now() - t0 < 1000) { setTimeout(go, 80); return; }
+      dying = null;
+      openRecognizer();
+      try { rec.start(); } catch (e) { setTimeout(() => restartRecognizer(1), 300); }
+    };
+    go();
   }
 
   // ======================= ฉากจบ =======================
@@ -676,6 +687,8 @@
   $("btn-again").onclick = goHome;
   $("btn-home").onclick = goHome;
   $("btn-mic").onclick = startListening;
+  // มือถือ: ข้อความของตัวละครซ่อนไว้ก่อน แตะกล่องเพื่อคลี่/ซ่อน
+  $("dialog").onclick = (e) => { if (!e.target.closest("#btn-replay")) $("dialog").classList.toggle("collapsed"); };
   $("btn-replay").onclick = () => {
     if (!state.node) return;
     const clip = clipFor(state.nodeId);
