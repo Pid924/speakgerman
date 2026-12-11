@@ -789,13 +789,13 @@ Object.assign(STORY, {
   },
   doc_formular: {
     speaker: "max",
-    de: "Perfekt, dann füllen wir jetzt zusammen den Antrag aus. Wie lautet denn deine vollständige Adresse?",
-    th: "เยี่ยม งั้นมากรอกแบบฟอร์มคำร้องด้วยกันเลย ที่อยู่เต็ม ๆ ของนายคืออะไร?",
+    de: "Perfekt, dann füllen wir jetzt zusammen den Antrag aus. Hast du einen Kugelschreiber? Meiner ist leider leer.",
+    th: "เยี่ยม งั้นมากรอกแบบฟอร์มคำร้องด้วยกันเลย มีปากกาไหม? ของฉันหมึกหมดซะแล้ว",
     options: [
-      { de: "Ich wohne in der Schönhauser Allee, im dritten Stock bei Familie Weber.",
-        th: "ฉันอยู่ถนนเชินเฮาเซอร์อัลเล ชั้นสาม บ้านครอบครัวเวเบอร์", next: "end_formular" },
-      { de: "Moment, ich muss kurz nachschauen, ich kann mir die Hausnummer nie merken.",
-        th: "เดี๋ยวนะ ขอดูก่อน ฉันจำเลขที่บ้านไม่เคยได้เลย", next: "end_formular" },
+      { de: "Ja, hier, nimm meinen. Ich habe immer zwei in der Tasche.",
+        th: "มี นี่ ใช้ของฉันเลย ฉันพกติดกระเป๋าไว้สองด้ามตลอด", next: "end_formular" },
+      { de: "Leider nicht, aber können wir das Formular nicht auch online ausfüllen?",
+        th: "เสียดายไม่มี แต่เรากรอกแบบฟอร์มออนไลน์ก็ได้ไม่ใช่เหรอ?", next: "end_formular" },
     ],
   },
   doc_rundfunk: {
