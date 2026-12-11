@@ -23,6 +23,8 @@
   <button id="t2">2) ให้เสียงอ่านพูดก่อน แล้วกดข้อ 1</button>
   <button id="t3">3) ฟังแบบปลุกระบบเสียงก่อน (แก้ทาง iPhone)</button>
   <button id="t4">4) ฟังแบบไม่ต่อเนื่อง (continuous = false)</button>
+  <button id="t5">5) จำลองเกมแบบเก่า: ได้ยินแล้วตัดไมค์ทันที (abort) + เสียงอ่านพูดต่อ</button>
+  <button id="t6">6) จำลองเกมแบบใหม่ v2.2: ได้ยินแล้วปิดไมค์นุ่ม ๆ (stop) รอปิดสนิท + เสียงอ่าน</button>
   <button id="stop" class="sec">⏹ หยุดฟัง</button>
   <button id="clear" class="sec">ล้างบันทึก</button>
 </div>
@@ -63,6 +65,35 @@ function listen(continuous) {
 }
 
 $("t1").onclick = () => listen(true);
+// จำลองเกม: พอได้ยิน 2 คำขึ้นไป ปิดไมค์ แล้วให้เสียงอ่านพูดประโยคถัดไป
+function gameLike(soft) {
+  listen(true);
+  const me = rec;
+  let done = false;
+  const orig = me.onresult;
+  me.onresult = (e) => {
+    orig(e);
+    const x = [...e.results].map((a) => a[0].transcript).join(" ");
+    if (done || x.trim().split(/\s+/).length < 2) return;
+    done = true;
+    let ended = false;
+    const origEnd = me.onend;
+    me.onend = () => { ended = true; origEnd(); };
+    log(soft ? "→ ครบแล้ว: stop()" : "→ ครบแล้ว: abort() ทันที");
+    if (soft) setTimeout(() => me.stop(), 0); else me.abort();
+    const t0 = Date.now();
+    const go = () => {
+      if (soft && !ended && Date.now() - t0 < 1500) { setTimeout(go, 80); return; }
+      const u = new SpeechSynthesisUtterance("Sehr gut! Und was machst du am Wochenende?");
+      u.lang = "de-DE";
+      u.onend = () => log("เสียงอ่านพูดจบ → กดปุ่มเดิมอีกครั้ง แล้วพูดรอบถัดไป");
+      speechSynthesis.speak(u);
+    };
+    setTimeout(go, 350);
+  };
+}
+$("t5").onclick = () => gameLike(false);
+$("t6").onclick = () => gameLike(true);
 $("t4").onclick = () => listen(false);
 $("t2").onclick = () => {
   const u = new SpeechSynthesisUtterance("Hallo! Wie geht es dir heute?");

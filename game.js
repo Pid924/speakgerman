@@ -348,8 +348,16 @@
     const id = state.nodeId, node = state.node;
     endMic();
     const clip = clipFor(id);
-    if (clip) { stopSpeaking(); playClip(clip); }
-    else { hideClip(); setTimeout(() => { if (state.nodeId === id) speak(node.de, { gender: CHARACTERS[node.speaker].gender, old: CHARACTERS[node.speaker].old }); }, 350); }
+    if (clip) stopSpeaking(); else hideClip();
+    // รอให้ไมค์รอบก่อนปิดสนิทก่อน แล้วค่อยให้ตัวละครพูด (กันบั๊กเสียงชนไมค์บน iPhone)
+    const t0 = Date.now();
+    const say = () => {
+      if (state.nodeId !== id) return;
+      if (dying && Date.now() - t0 < 1500) { setTimeout(say, 80); return; }
+      if (clip) playClip(clip);
+      else speak(node.de, { gender: CHARACTERS[node.speaker].gender, old: CHARACTERS[node.speaker].old });
+    };
+    setTimeout(say, clip ? 0 : 350);
   }
 
   function renderOptions(options, match) {
@@ -532,7 +540,7 @@
     clearTimeout(mic.stopTimer);
     const text = micText();
     const err = mic.lastErr;
-    endMic();
+    endMic(true);
     if (evaluate(text ? [text] : [])) return;
     if (!text && err) setFeedback(t("noSound") + " (" + err + ")", "bad");
     // พูดไม่ครบ: กด 🎤 พูดใหม่ในหน้าเดิม ได้เวลาเพิ่มอีก 5 วินาที (สูงสุด 30 วินาที)
@@ -565,7 +573,9 @@
     mic.tick = setInterval(tick, 200);
   }
 
-  function endMic() {
+  // soft = ปิดไมค์แบบนุ่มนวลด้วย stop() (ใช้ตอนตรวจคำตอบ) แทน abort()
+  // iPhone: ถ้า abort() กลางคัน แล้วเล่นเสียงตัวละครต่อทันที ไมค์รอบถัดไปจะเปิดแต่ไม่ได้ยินอะไรเลย
+  function endMic(soft) {
     if (mic) { clearTimeout(mic.stopTimer); clearInterval(mic.tick); }
     mic = null;
     if (rec) {
@@ -573,8 +583,9 @@
       old.onstart = old.onresult = old.onerror = null;
       dying = old;
       old.onend = () => { if (dying === old) dying = null; };
-      setTimeout(() => { if (dying === old) dying = null; }, 1000);
-      try { old.abort(); } catch (e) { dying = null; }
+      setTimeout(() => { if (dying === old) dying = null; }, 1500);
+      // ออกจาก event handler ก่อนค่อยสั่งปิด
+      setTimeout(() => { try { soft === true ? old.stop() : old.abort(); } catch (e) { if (dying === old) dying = null; } }, 0);
     }
     rec = null;
     setMicUI(false);
@@ -716,7 +727,7 @@
   $("opt-showth").onchange = () => document.body.classList.toggle("hide-th", !$("opt-showth").checked);
 
   // เลขเวอร์ชัน (แก้พร้อมกับ ?v= ใน index.html และ video/index.html ทุกครั้งที่อัปเดต)
-  const VERSION = "2.1";
+  const VERSION = "2.2";
   const VERSION_DATE = "11 Dec 2026";
   $("version").textContent = `v${VERSION} · ${VERSION_DATE}${VM ? " · 🎬" : ""}`;
   // หน้าแรก: ฉากคาเฟ่ + ลีนา
