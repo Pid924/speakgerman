@@ -525,8 +525,8 @@ Object.assign(STORY, {
   },
   wg_unterlagen: {
     speaker: "vermieterin",
-    de: "Wenn Sie die Wohnung möchten, brauche ich Ihre Gehaltsnachweise und eine Schufa-Auskunft.",
-    th: "ถ้าอยากได้ห้องนี้ ฉันต้องการเอกสารรับรองเงินเดือนและรายงานเครดิต (Schufa) ของคุณ",
+    de: "Die Wohnung gefällt Ihnen? Das freut mich! Für die Bewerbung brauche ich noch ein paar Unterlagen von Ihnen.",
+    th: "ชอบห้องนี้เหรอ? ดีใจจัง! สำหรับการยื่นขอเช่า ฉันต้องการเอกสารจากคุณอีกนิดหน่อย",
     options: [
       { de: "Kein Problem, ich habe alle Unterlagen schon dabei.",
         th: "ไม่มีปัญหา ฉันเตรียมเอกสารมาครบแล้ว", next: "end_vertrag" },
