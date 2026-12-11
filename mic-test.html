@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ทดสอบไมค์ · Neu in Berlin</title>
+<style>
+  body { font-family: -apple-system, "Sarabun", sans-serif; margin: 0; padding: 14px; background: #fffaf3; color: #2b2118; }
+  h1 { font-size: 20px; margin: 0 0 6px; color: #d9480f; }
+  p { margin: 4px 0 10px; font-size: 14px; }
+  .btns { display: grid; gap: 8px; }
+  button { font: inherit; font-size: 15px; font-weight: 700; border: 0; border-radius: 12px; padding: 12px; background: #d9480f; color: #fff; text-align: left; }
+  button.sec { background: #495057; }
+  #log { margin-top: 12px; background: #212529; color: #e9ecef; font: 12px/1.45 ui-monospace, monospace; border-radius: 10px; padding: 10px; min-height: 200px; white-space: pre-wrap; word-break: break-word; }
+  .ua { font-size: 11px; color: #868e96; word-break: break-all; }
+</style>
+</head>
+<body>
+<h1>🎤 ทดสอบไมค์</h1>
+<p>กดปุ่มทีละข้อ พูดว่า <b>"Guten Morgen, wie geht es dir?"</b> แล้วรอดูบรรทัดในกล่องดำ ทำแต่ละข้อ <b>2 รอบติดกัน</b> แล้วแคปหน้าจอส่งมา</p>
+<div class="btns">
+  <button id="t1">1) ฟังอย่างเดียว (ไม่มีเสียงพูดก่อน)</button>
+  <button id="t2">2) ให้เสียงอ่านพูดก่อน แล้วกดข้อ 1</button>
+  <button id="t3">3) ฟังแบบปลุกระบบเสียงก่อน (แก้ทาง iPhone)</button>
+  <button id="t4">4) ฟังแบบไม่ต่อเนื่อง (continuous = false)</button>
+  <button id="stop" class="sec">⏹ หยุดฟัง</button>
+  <button id="clear" class="sec">ล้างบันทึก</button>
+</div>
+<div id="log"></div>
+<p class="ua" id="ua"></p>
+<script>
+const $ = (id) => document.getElementById(id);
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const t0 = Date.now();
+function log(msg) { $("log").textContent += `[${((Date.now() - t0) / 1000).toFixed(1)}s] ${msg}\n`; }
+$("ua").textContent = navigator.userAgent;
+log(SR ? "รองรับ SpeechRecognition" : "❌ เบราว์เซอร์นี้ไม่รองรับ SpeechRecognition");
+log("speechSynthesis: " + ("speechSynthesis" in window ? "มี" : "ไม่มี"));
+let rec = null, round = 0, watchdog = null;
+
+function listen(continuous) {
+  if (!SR) return;
+  if (rec) { try { rec.abort(); } catch (e) {} }
+  round++;
+  const r = round;
+  rec = new SR();
+  rec.lang = "de-DE";
+  rec.interimResults = true;
+  rec.continuous = continuous;
+  let events = 0;
+  const ev = (name, extra) => { events++; log(`รอบ ${r}: ${name}${extra ? " · " + extra : ""}`); };
+  rec.onstart = () => ev("onstart (ไมค์เปิดแล้ว)");
+  rec.onaudiostart = () => ev("onaudiostart");
+  rec.onsoundstart = () => ev("onsoundstart");
+  rec.onspeechstart = () => ev("onspeechstart (ได้ยินเสียงพูด)");
+  rec.onresult = (e) => { const x = [...e.results].map((a) => a[0].transcript).join(" | "); ev("onresult", `"${x}"`); };
+  rec.onerror = (e) => ev("onerror", e.error + (e.message ? " " + e.message : ""));
+  rec.onend = () => { ev("onend (ไมค์ปิด)"); clearTimeout(watchdog); };
+  clearTimeout(watchdog);
+  watchdog = setTimeout(() => log(`รอบ ${r}: ⚠️ ผ่านไป 8 วินาที ${events ? "" : "ไม่มีเหตุการณ์ใดเลย (ไมค์ค้าง)"}`), 8000);
+  try { rec.start(); log(`รอบ ${r}: เรียก start() แล้ว (continuous=${continuous})`); }
+  catch (e) { log(`รอบ ${r}: ❌ start() ผิดพลาด: ${e.name} ${e.message}`); }
+}
+
+$("t1").onclick = () => listen(true);
+$("t4").onclick = () => listen(false);
+$("t2").onclick = () => {
+  const u = new SpeechSynthesisUtterance("Hallo! Wie geht es dir heute?");
+  u.lang = "de-DE";
+  u.onstart = () => log("เสียงอ่าน: เริ่มพูด");
+  u.onend = () => log("เสียงอ่าน: พูดจบ → ตอนนี้กดข้อ 1");
+  u.onerror = (e) => log("เสียงอ่าน: error " + e.error);
+  speechSynthesis.speak(u);
+};
+let ctx = null;
+$("t3").onclick = () => {
+  try {
+    ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+    const b = ctx.createBuffer(1, 1, 22050), s = ctx.createBufferSource();
+    s.buffer = b; s.connect(ctx.destination); s.start(0);
+    if (ctx.state === "suspended") ctx.resume();
+    log("ปลุกระบบเสียงแล้ว (AudioContext " + ctx.state + ")");
+  } catch (e) { log("ปลุกระบบเสียงไม่ได้: " + e.message); }
+  if (speechSynthesis.speaking) speechSynthesis.cancel();
+  listen(true);
+};
+$("stop").onclick = () => { if (rec) { try { rec.stop(); log("เรียก stop()"); } catch (e) { log("stop() ผิดพลาด " + e.message); } } };
+$("clear").onclick = () => { $("log").textContent = ""; };
+</script>
+</body>
+</html>
