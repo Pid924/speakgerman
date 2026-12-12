@@ -152,8 +152,7 @@
   }
   function stopSpeaking() {
     speakToken++;
-    // iPhone: เรียก cancel ตอนไม่ได้พูดอยู่ อาจทำให้ไมค์รอบถัดไปเปิดไม่ติด
-    if (canSpeak && (speechSynthesis.speaking || speechSynthesis.pending)) speechSynthesis.cancel();
+    if (canSpeak) try { speechSynthesis.cancel(); } catch (e) {}
     clearTimeout(talkTimer);
     setTalking(false);
   }
@@ -622,7 +621,28 @@
   }
   const stopListening = endMic;
 
+  // iPhone: เปิดระบบเสียง (Web Audio) ค้างไว้ตลอดเกม เล่นความเงียบวนไปเรื่อย ๆ
+  // เกม Speak English Adventure (Godot) มี AudioContext ทำงานตลอด และไมค์ใช้ได้ทุกรอบบน iPhone
+  // จึงทำแบบเดียวกัน เพื่อไม่ให้เสียงอ่านของตัวละครไปปิดระบบเสียงจนไมค์รอบถัดไปไม่ได้ยิน
+  let keepCtx = null;
+  function audioKeepAlive() {
+    try {
+      if (!keepCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        keepCtx = new AC();
+        const buf = keepCtx.createBuffer(1, keepCtx.sampleRate, keepCtx.sampleRate); // 1 วินาที เงียบ
+        const src = keepCtx.createBufferSource();
+        src.buffer = buf; src.loop = true;
+        src.connect(keepCtx.destination);
+        src.start(0);
+        dbg("เปิดระบบเสียงค้างไว้ (AudioContext)");
+      }
+      if (keepCtx.state !== "running") keepCtx.resume().then(() => dbg("AudioContext " + keepCtx.state)).catch(() => {});
+    } catch (e) { dbg("AudioContext พัง: " + e.message); }
+  }
   function startListening() {
+    audioKeepAlive();
     dbg(`กด🎤 busy=${state.busy} mic=${!!mic} dying=${!!dying} tts=${canSpeak && speechSynthesis.speaking}`);
     if (state.busy) return;
     if (!SR) { $("type-box").classList.remove("hidden"); $("type-input").focus(); return; }
@@ -724,6 +744,7 @@
     state.vars = { nett: 0 };
     document.body.classList.toggle("hide-th", !$("opt-showth").checked);
     showScreen("game-screen");
+    audioKeepAlive();
     // iOS ต้องเริ่ม TTS จากการกดของผู้ใช้
     if (canSpeak) { const u = new SpeechSynthesisUtterance(""); speechSynthesis.speak(u); }
     goTo(scn.start);
@@ -758,7 +779,7 @@
   $("opt-showth").onchange = () => document.body.classList.toggle("hide-th", !$("opt-showth").checked);
 
   // เลขเวอร์ชัน (แก้พร้อมกับ ?v= ใน index.html และ video/index.html ทุกครั้งที่อัปเดต)
-  const VERSION = "2.6";
+  const VERSION = "2.7";
   const VERSION_DATE = "12 Dec 2026";
   $("version").textContent = `v${VERSION} · ${VERSION_DATE}${VM ? " · 🎬" : ""}${dbgOn ? " · debug" : ""}`;
   // แตะเลขเวอร์ชัน 3 ครั้ง = เปิด/ปิดบันทึกดีบัก
