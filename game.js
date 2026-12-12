@@ -57,6 +57,11 @@
     q("#lbl-lang").textContent = t("lang");
     q("#lbl-showth").textContent = " " + t("showTr");
     q("#lbl-slow").textContent = " " + t("slow");
+    q("#lbl-miss").textContent = t("missLbl");
+    q("#lbl-time").textContent = t("timeLbl");
+    q('#opt-miss option[value="auto"]').textContent = t("missAuto");
+    document.querySelectorAll("#opt-miss option").forEach((o) => { if (o.value !== "auto") o.textContent = t("missN", { n: o.value }); });
+    document.querySelectorAll("#opt-time option").forEach((o) => { o.textContent = t("secN", { n: o.value }); });
     q(".pick-label").textContent = t("pick");
     q(".answer-label").textContent = t("answerLabel");
     $("type-input").placeholder = t("typePh");
@@ -243,9 +248,16 @@
     return { score: Math.max(wordScore, charScore), marks, missing: total - hit, total };
   }
   // เวลาพูดตอบ: เริ่ม 15 วินาที พูดไม่ครบได้เพิ่มครั้งละ 5 วินาที สูงสุด 30 วินาที
-  const LIMIT_START = 15, LIMIT_STEP = 5, LIMIT_MAX = 30;
+  // ตั้งค่าได้ในหน้าแรก (จำไว้ในเครื่อง): เวลาเริ่มต้น และจำนวนคำที่พูดผิด/ขาดได้
+  const SETTINGS_KEY = "nib_settings";
+  let settings = { miss: "auto", time: 15 };
+  try { settings = Object.assign(settings, JSON.parse(localStorage.getItem(SETTINGS_KEY)) || {}); } catch (e) {}
+  const saveSettings = () => { try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch (e) {} };
+  const LIMIT_STEP = 5;
+  let LIMIT_START = +settings.time || 15, LIMIT_MAX = Math.max(30, LIMIT_START * 2);
   // จำนวนคำที่ยอมให้ระบบฟังพลาดได้ (ประโยคยาว 10 คำขึ้นไป พลาดได้ 1 คำ)
-  const allowedMiss = (total) => Math.floor(total / 10);
+  // อัตโนมัติ = ประโยค 10 คำขึ้นไปพลาดได้ 1 คำ · ตั้งเป็นตัวเลข = พลาดได้ตามนั้น แต่ต้องพูดถูกอย่างน้อยครึ่งประโยค
+  const allowedMiss = (total) => settings.miss === "auto" ? Math.floor(total / 10) : Math.max(0, Math.min(+settings.miss, Math.floor(total / 2)));
   // หาว่าผู้เล่นพูดตัวเลือกไหน
   function matchOption(candidates, options) {
     const results = options.map((o) => {
@@ -787,6 +799,14 @@
   $("btn-again").onclick = goHome;
   $("btn-home").onclick = goHome;
   $("btn-mic").onclick = startListening;
+  $("opt-miss").value = settings.miss;
+  $("opt-time").value = String(settings.time);
+  $("opt-miss").onchange = () => { settings.miss = $("opt-miss").value; saveSettings(); };
+  $("opt-time").onchange = () => {
+    settings.time = +$("opt-time").value; saveSettings();
+    LIMIT_START = settings.time; LIMIT_MAX = Math.max(30, LIMIT_START * 2);
+    applyStaticTexts();
+  };
   // มือถือ: ข้อความของตัวละครซ่อนไว้ก่อน แตะกล่องเพื่อคลี่/ซ่อน
   $("dialog").onclick = (e) => { if (!e.target.closest("#btn-replay")) $("dialog").classList.toggle("collapsed"); };
   $("btn-replay").onclick = () => {
@@ -801,7 +821,7 @@
   $("opt-showth").onchange = () => document.body.classList.toggle("hide-th", !$("opt-showth").checked);
 
   // เลขเวอร์ชัน (แก้พร้อมกับ ?v= ใน index.html และ video/index.html ทุกครั้งที่อัปเดต)
-  const VERSION = "2.8";
+  const VERSION = "2.9";
   const VERSION_DATE = "12 Dec 2026";
   $("version").textContent = `v${VERSION} · ${VERSION_DATE}${VM ? " · 🎬" : ""}${dbgOn ? " · debug" : ""}`;
   // แตะเลขเวอร์ชัน 3 ครั้ง = เปิด/ปิดบันทึกดีบัก

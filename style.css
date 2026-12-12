@@ -305,3 +305,6 @@ body.hide-th .dlg-th, body.hide-th .opt-th { display: none; }
 /* บันทึกดีบัก */
 .dbg { position: fixed; left: 4px; right: 56px; top: 4px; z-index: 99; max-height: 22vh; overflow: auto; background: rgba(0,0,0,.82); color: #b2f2bb; font: 10.5px/1.35 ui-monospace, monospace; white-space: pre-wrap; padding: 4px 6px; border-radius: 6px; pointer-events: auto; }
 .dbg.big { max-height: 70vh; }
+.opts.settings { margin-top: 6px; }
+.sel { font-size: 13px; display: inline-flex; align-items: center; gap: 6px; }
+.sel select { font: inherit; font-size: 13px; padding: 3px 6px; border-radius: 8px; border: 2px solid #ecd9c6; background: #fff; }
