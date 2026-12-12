@@ -326,7 +326,10 @@
       v.preload = "auto";
       $("stage").appendChild(v);
     }
-    if (!v.src.endsWith(src)) v.src = src;
+    const fit = () => v.classList.toggle("portrait", v.videoHeight > v.videoWidth);
+    v.onloadedmetadata = fit;
+    if (!v.src.endsWith(src)) { v.classList.remove("portrait"); v.src = src; }
+    else if (v.readyState >= 1) fit();
     v.currentTime = 0;
     v.onended = onDone || null;
     v.classList.remove("hidden");
@@ -821,7 +824,7 @@
   $("opt-showth").onchange = () => document.body.classList.toggle("hide-th", !$("opt-showth").checked);
 
   // เลขเวอร์ชัน (แก้พร้อมกับ ?v= ใน index.html และ video/index.html ทุกครั้งที่อัปเดต)
-  const VERSION = "2.9";
+  const VERSION = "3.0";
   const VERSION_DATE = "12 Dec 2026";
   $("version").textContent = `v${VERSION} · ${VERSION_DATE}${VM ? " · 🎬" : ""}${dbgOn ? " · debug" : ""}`;
   // แตะเลขเวอร์ชัน 3 ครั้ง = เปิด/ปิดบันทึกดีบัก
