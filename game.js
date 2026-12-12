@@ -7,6 +7,9 @@
 
   const $ = (id) => document.getElementById(id);
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  // Brave มี webkitSpeechRecognition แต่ปิดบริการแปลงเสียงของ Google ไว้ ไมค์จะ error "network" ทุกครั้ง
+  let IS_BRAVE = !!(navigator.brave);
+  if (navigator.brave && navigator.brave.isBrave) navigator.brave.isBrave().then((b) => { IS_BRAVE = b; if (b) try { applyStaticTexts(); } catch (e) {} }).catch(() => {});
 
   // ======================= ภาษาคำแปล (ไทย / English / Nederlands) =======================
   let lang = "th";
@@ -75,7 +78,7 @@
     $("dlg-more").dataset.show = t("tapText");
     $("dlg-more").dataset.hide = t("tapHide");
     if (!state.listening) $("mic-hint").textContent = t("micIdle", { n: state.limit || 15 });
-    $("support-note").textContent = SR ? "" : t("noSR");
+    $("support-note").textContent = !SR ? t("noSR") : IS_BRAVE ? t("noBrave") : "";
     document.querySelectorAll(".lang-btn").forEach((b) => b.classList.toggle("on", b.dataset.lang === lang));
   }
   function setLang(l) {
@@ -564,7 +567,8 @@
         mic.fatal = t("micDenied");
         $("type-box").classList.remove("hidden");
       } else if (e.error === "network") {
-        mic.fatal = t("micNet");
+        mic.fatal = IS_BRAVE ? t("noBrave") : t("micNet");
+        if (IS_BRAVE) $("type-box").classList.remove("hidden");
       } else if (e.error === "audio-capture") {
         mic.fatal = t("micNone");
       }
@@ -824,7 +828,7 @@
   $("opt-showth").onchange = () => document.body.classList.toggle("hide-th", !$("opt-showth").checked);
 
   // เลขเวอร์ชัน (แก้พร้อมกับ ?v= ใน index.html และ video/index.html ทุกครั้งที่อัปเดต)
-  const VERSION = "3.0";
+  const VERSION = "3.1";
   const VERSION_DATE = "12 Dec 2026";
   $("version").textContent = `v${VERSION} · ${VERSION_DATE}${VM ? " · 🎬" : ""}${dbgOn ? " · debug" : ""}`;
   // แตะเลขเวอร์ชัน 3 ครั้ง = เปิด/ปิดบันทึกดีบัก
