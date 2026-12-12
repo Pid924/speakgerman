@@ -15,6 +15,25 @@
     const nav = (navigator.language || "").toLowerCase();
     lang = nav.startsWith("th") ? "th" : nav.startsWith("nl") ? "nl" : nav.startsWith("en") ? "en" : "th";
   }
+  // ======================= บันทึกดีบัก (เปิดด้วย ?debug=1 หรือแตะเลขเวอร์ชัน 3 ครั้ง) =======================
+  if (/[?&]debug=1/.test(location.search)) try { localStorage.setItem("nib_debug", "1"); } catch (e) {}
+  if (/[?&]debug=0/.test(location.search)) try { localStorage.removeItem("nib_debug"); } catch (e) {}
+  const DBG_T0 = Date.now();
+  let dbgOn = false;
+  try { dbgOn = localStorage.getItem("nib_debug") === "1"; } catch (e) {}
+  function dbg(msg) {
+    if (!dbgOn) return;
+    let box = document.getElementById("dbg");
+    if (!box) {
+      box = document.createElement("div");
+      box.id = "dbg";
+      box.className = "dbg";
+      box.onclick = () => box.classList.toggle("big");
+      document.body.appendChild(box);
+    }
+    const line = `[${((Date.now() - DBG_T0) / 1000).toFixed(1)}] ${msg}`;
+    box.textContent = (line + "\n" + box.textContent).slice(0, 6000);
+  }
   function t(key, vars) {
     let s = (UI[lang] && UI[lang][key]) || UI.th[key];
     if (vars) Object.keys(vars).forEach((k) => { s = s.split("{" + k + "}").join(vars[k]); });
@@ -126,6 +145,9 @@
     } else {
       u.onend = u.onerror = done;
     }
+    u.addEventListener("start", () => dbg("เสียงอ่าน เริ่ม"));
+    u.addEventListener("end", () => dbg("เสียงอ่าน จบ"));
+    u.addEventListener("error", (e) => dbg("เสียงอ่าน error " + e.error));
     speechSynthesis.speak(u);
   }
   function stopSpeaking() {
@@ -493,14 +515,20 @@
     setFeedback(said ? "🎧 " + said : t("listening"), "");
   }
 
+  let recN = 0;
   function openRecognizer() {
     rec = new SR();
+    const n = ++recN, me = rec;
+    dbg(`ไมค์#${n} สร้างใหม่`);
+    me.onaudiostart = () => dbg(`ไมค์#${n} audiostart`);
+    me.onspeechstart = () => dbg(`ไมค์#${n} speechstart`);
     rec.lang = "de-DE";
     rec.interimResults = true;
     rec.continuous = true;
     rec.maxAlternatives = 1;
-    rec.onresult = (e) => { if (mic) { mic.session = joinSegments(e.results); showLive(); liveCheck(); } };
+    rec.onresult = (e) => { dbg(`ไมค์#${n} result "${joinSegments(e.results).slice(-40)}"`); if (mic) { mic.session = joinSegments(e.results); showLive(); liveCheck(); } };
     rec.onerror = (e) => {
+      dbg(`ไมค์#${n} ERROR ${e.error}`);
       if (!mic) return;
       if (e.error === "not-allowed" || e.error === "service-not-allowed") {
         mic.fatal = t("micDenied");
@@ -513,8 +541,9 @@
       else if (e.error !== "no-speech" && e.error !== "aborted") mic.lastErr = e.error;
       // no-speech / aborted: ไม่ต้องทำอะไร ให้ onend เริ่มฟังใหม่
     };
-    rec.onstart = () => { if (mic) mic.active = true; };
+    rec.onstart = () => { dbg(`ไมค์#${n} onstart`); if (mic) mic.active = true; };
     rec.onend = () => {
+      dbg(`ไมค์#${n} onend`);
       if (!mic) return;
       mic.active = false;
       if (mic.session) { mic.done.push(mic.session); mic.session = ""; }
@@ -531,14 +560,15 @@
   // มือถือบางรุ่นเริ่มไมค์ใหม่ไม่ติดในครั้งแรก จึงลองซ้ำหลายครั้ง
   function restartRecognizer(tries = 0) {
     if (!mic || mic.stopping) return;
-    try { openRecognizer(); rec.start(); }
-    catch (err) { if (tries < 5) setTimeout(() => restartRecognizer(tries + 1), 300); }
+    try { openRecognizer(); rec.start(); dbg("start() (เริ่มใหม่อัตโนมัติ)"); }
+    catch (err) { dbg("start() พัง: " + err.name + " " + err.message); if (tries < 5) setTimeout(() => restartRecognizer(tries + 1), 300); }
   }
   // ส่งคำตอบ (กันเรียกซ้ำ)
   function finishMic() {
     if (!mic) return;
     clearTimeout(mic.stopTimer);
     const text = micText();
+    dbg(`ตรวจคำตอบ: "${text.slice(-40)}"`);
     const err = mic.lastErr;
     endMic(true);
     if (evaluate(text ? [text] : [])) return;
@@ -585,7 +615,7 @@
       old.onend = () => { if (dying === old) dying = null; };
       setTimeout(() => { if (dying === old) dying = null; }, 1500);
       // ออกจาก event handler ก่อนค่อยสั่งปิด
-      setTimeout(() => { try { soft === true ? old.stop() : old.abort(); } catch (e) { if (dying === old) dying = null; } }, 0);
+      setTimeout(() => { dbg(soft === true ? "สั่ง stop()" : "สั่ง abort()"); try { soft === true ? old.stop() : old.abort(); } catch (e) { if (dying === old) dying = null; } }, 0);
     }
     rec = null;
     setMicUI(false);
@@ -593,6 +623,7 @@
   const stopListening = endMic;
 
   function startListening() {
+    dbg(`กด🎤 busy=${state.busy} mic=${!!mic} dying=${!!dying} tts=${canSpeak && speechSynthesis.speaking}`);
     if (state.busy) return;
     if (!SR) { $("type-box").classList.remove("hidden"); $("type-input").focus(); return; }
     if (mic) {
@@ -623,7 +654,7 @@
       if (dying && !IS_IOS && Date.now() - t0 < 1000) { setTimeout(go, 80); return; }
       dying = null;
       openRecognizer();
-      try { rec.start(); } catch (e) { setTimeout(() => restartRecognizer(1), 300); }
+      try { rec.start(); dbg("start() จากการกด"); } catch (e) { dbg("start() พัง: " + e.name + " " + e.message); setTimeout(() => restartRecognizer(1), 300); }
     };
     go();
   }
@@ -727,9 +758,21 @@
   $("opt-showth").onchange = () => document.body.classList.toggle("hide-th", !$("opt-showth").checked);
 
   // เลขเวอร์ชัน (แก้พร้อมกับ ?v= ใน index.html และ video/index.html ทุกครั้งที่อัปเดต)
-  const VERSION = "2.5";
+  const VERSION = "2.6";
   const VERSION_DATE = "12 Dec 2026";
-  $("version").textContent = `v${VERSION} · ${VERSION_DATE}${VM ? " · 🎬" : ""}`;
+  $("version").textContent = `v${VERSION} · ${VERSION_DATE}${VM ? " · 🎬" : ""}${dbgOn ? " · debug" : ""}`;
+  // แตะเลขเวอร์ชัน 3 ครั้ง = เปิด/ปิดบันทึกดีบัก
+  let vTaps = 0, vTimer = null;
+  $("version").onclick = () => {
+    vTaps++; clearTimeout(vTimer); vTimer = setTimeout(() => (vTaps = 0), 800);
+    if (vTaps >= 3) {
+      vTaps = 0; dbgOn = !dbgOn;
+      try { dbgOn ? localStorage.setItem("nib_debug", "1") : localStorage.removeItem("nib_debug"); } catch (e) {}
+      $("version").textContent = `v${VERSION} · ${VERSION_DATE}${VM ? " · 🎬" : ""}${dbgOn ? " · debug" : ""}`;
+      const b = document.getElementById("dbg"); if (b && !dbgOn) b.remove();
+    }
+  };
+  dbg(`เริ่ม · iOS=${IS_IOS} · SR=${!!SR} · ${navigator.userAgent.slice(0, 90)}`);
   // หน้าแรก: ฉากคาเฟ่ + ลีนา
   $("title-bg").innerHTML = ART.SCENES.cafe.bg;
   $("title-char").innerHTML = ART.CHAR_SVG.lena;
