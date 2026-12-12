@@ -508,8 +508,8 @@ Object.assign(STORY, {
     options: [
       { de: "Darf man hier eigentlich Haustiere halten? Ich habe nämlich eine Katze.",
         th: "ที่นี่เลี้ยงสัตว์ได้ไหม? พอดีฉันมีแมวหนึ่งตัว", next: "wg_katze" },
-      { de: "Ab wann wäre die Wohnung frei, und wie hoch ist die Kaution?",
-        th: "ห้องว่างตั้งแต่เมื่อไหร่ และค่ามัดจำเท่าไหร่?", next: "wg_unterlagen" },
+      { de: "Nein, eigentlich nicht. Die Wohnung gefällt mir wirklich sehr gut!",
+        th: "ไม่มีแล้วครับ/ค่ะ ชอบห้องนี้มากจริง ๆ!", next: "wg_unterlagen" },
     ],
   },
   wg_katze: {
