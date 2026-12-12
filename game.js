@@ -124,7 +124,10 @@
     if (!canSpeak) { setTimeout(done, fallbackMs); return; }
     // กันเคส TTS ไม่ส่ง onend กลับมา (บางเครื่อง)
     setTimeout(done, fallbackMs * 1.6 + 3000);
-    speechSynthesis.cancel();
+    // iPhone: สั่ง cancel แล้ว speak ทันที เสียงมักหายไปเลย (โดยเฉพาะตอนเล่นใหม่)
+    // จึงเว้นช่วงสั้น ๆ หลัง cancel ปลุก TTS ด้วย resume() และถ้าไม่เริ่มพูดใน 2 วินาที ให้ลองใหม่ 1 ครั้ง
+    const busy = speechSynthesis.speaking || speechSynthesis.pending;
+    if (busy) speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
     u.lang = "de-DE";
     let voice = voices.any, pitch = 1;
@@ -145,10 +148,23 @@
     } else {
       u.onend = u.onerror = done;
     }
-    u.addEventListener("start", () => dbg("เสียงอ่าน เริ่ม"));
+    let started = false;
+    u.addEventListener("start", () => { started = true; dbg("เสียงอ่าน เริ่ม"); });
     u.addEventListener("end", () => dbg("เสียงอ่าน จบ"));
     u.addEventListener("error", (e) => dbg("เสียงอ่าน error " + e.error));
-    speechSynthesis.speak(u);
+    const go = (retry) => {
+      if (token !== speakToken) return;
+      try { speechSynthesis.resume(); } catch (e) {}
+      speechSynthesis.speak(u);
+      dbg(retry ? "เสียงอ่าน ลองใหม่" : "เสียงอ่าน สั่งพูด");
+      if (!retry) setTimeout(() => {
+        if (started || token !== speakToken) return;
+        dbg("เสียงอ่าน ไม่เริ่มใน 2 วิ → รีเซ็ตแล้วลองใหม่");
+        try { speechSynthesis.cancel(); } catch (e) {}
+        setTimeout(() => go(true), 150);
+      }, 2000);
+    };
+    if (busy) setTimeout(() => go(false), 150); else go(false);
   }
   function stopSpeaking() {
     speakToken++;
@@ -735,6 +751,7 @@
     });
   }
 
+  let ttsUnlocked = false;
   function startGame(scn) {
     state.scenario = scn;
     stopListening();
@@ -745,8 +762,13 @@
     document.body.classList.toggle("hide-th", !$("opt-showth").checked);
     showScreen("game-screen");
     audioKeepAlive();
-    // iOS ต้องเริ่ม TTS จากการกดของผู้ใช้
-    if (canSpeak) { const u = new SpeechSynthesisUtterance(""); speechSynthesis.speak(u); }
+    // iOS ต้องปลุก TTS จากการกดครั้งแรก (ทำครั้งเดียวต่อการเปิดหน้า ประโยคว่างทำให้คิวเสียงค้างตอนเล่นใหม่ได้)
+    if (canSpeak && !ttsUnlocked) {
+      ttsUnlocked = true;
+      const u = new SpeechSynthesisUtterance(" ");
+      u.volume = 0;
+      speechSynthesis.speak(u);
+    }
     goTo(scn.start);
   }
   function goHome() {
@@ -779,7 +801,7 @@
   $("opt-showth").onchange = () => document.body.classList.toggle("hide-th", !$("opt-showth").checked);
 
   // เลขเวอร์ชัน (แก้พร้อมกับ ?v= ใน index.html และ video/index.html ทุกครั้งที่อัปเดต)
-  const VERSION = "2.7";
+  const VERSION = "2.8";
   const VERSION_DATE = "12 Dec 2026";
   $("version").textContent = `v${VERSION} · ${VERSION_DATE}${VM ? " · 🎬" : ""}${dbgOn ? " · debug" : ""}`;
   // แตะเลขเวอร์ชัน 3 ครั้ง = เปิด/ปิดบันทึกดีบัก
